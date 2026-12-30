@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon cockpit</title>
+<meta name="claude:search" content="Le cockpit commercial d'un freelance : décisions à prendre, prochaines actions classées par priorité et pipeline par étape. On coche ce qui est fait et on copie un message pour Claude. Aussi appelé tableau de bord, CRM ou suivi commercial.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<!-- Template of the visual cockpit. scripts/cockpit-views.mjs puts the data in and writes scratch/cockpit.html. Colours and type: freelancemax.fr. -->
+<style>
+:root{color-scheme:light;--bg:#e9ecec;--surface:#f7f8f8;--ink:#141617;--muted:#586065;--line:#cfd5d6;--accent:#e00000;--accent-text:#c40000;
+  --lead:#ffffff;--nurturing:#00a859;--talking:#ffd700;--proposal:#0066cc;--mission:#ff0000;--other:#9aa2a6;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;--body:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111213;--surface:#1a1c1e;--ink:#eceeee;--muted:#9aa2a6;--line:#2c3033;--accent-text:#ff5050}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111213;--surface:#1a1c1e;--ink:#eceeee;--muted:#9aa2a6;--line:#2c3033;--accent-text:#ff5050}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;padding-bottom:96px}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.95;margin:0}
+h1{font-size:clamp(2.4rem,6vw,3.25rem)}h2{font-size:2rem}h3{font-size:1.35rem;font-weight:800}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--proposal);outline-offset:2px}
+header{background:#141617;color:#eceeee;padding-block:26px 30px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px}
+.top p{color:#b4bbbe;font-size:.94rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin:26px 0 24px}
+.kpis b{display:block;font:900 clamp(1.9rem,4.6vw,2.9rem)/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis span{color:#b4bbbe;font-size:.94rem}.kpis .hot b{color:#ff5050}
+/* The bar: one plate per stage, in competition colours (white, green, yellow, blue, red), as wide as its value */
+.bar{display:flex;align-items:center;gap:4px;height:64px}
+.bar i{flex:0 0 26px;height:10px;background:#7d868a;border-radius:3px}.bar i:last-child{flex:1 0 26px}
+.bar u{height:100%;border-radius:5px;flex-basis:14px;flex-shrink:0;min-width:14px;text-decoration:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:.9rem;color:#d5dadb}
+.key span::before,.stage h3::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-right:.45em;box-shadow:0 0 0 1px #0003}
+section{padding-top:36px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
+.head p{color:var(--muted);font-size:.94rem}
+.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list label{display:contents;cursor:pointer}
+.list input{width:24px;height:24px;margin:10px 0;accent-color:var(--accent)}
+.list .who{font-weight:700}.list small{display:block;color:var(--muted);font-size:.88rem}
+.list li:has(input:checked) .txt{text-decoration:line-through;opacity:.6}
+.due{font-size:.9rem;font-weight:600;white-space:nowrap;color:var(--muted)}.due.late{color:var(--accent-text)}
+.p{margin:22px 0 8px;display:flex;gap:10px;align-items:baseline}.p span{color:var(--muted);font-size:.9rem}
+.yn{display:flex;gap:6px}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600}
+.btn:hover{border-color:var(--ink)}.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px 16px;align-items:start}
+.stage h3{padding-bottom:8px;border-bottom:3px solid var(--c)}
+.stage>p{color:var(--muted);font-size:.9rem;padding:6px 0 8px}
+.deal{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:8px}
+.deal:hover{border-color:var(--ink)}
+.deal b{display:flex;justify-content:space-between;gap:10px}.deal em{font-style:normal;white-space:nowrap}
+.deal span{display:block;font-size:.92rem;margin-top:4px}.deal .due{margin-top:6px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:16px;color:var(--muted)}
+.watch{margin:0;padding-left:20px}.watch li{margin:4px 0}
+dialog{width:min(620px,calc(100vw - 32px));max-height:86vh;overflow:auto;border:0;border-radius:8px;padding:24px;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog .x{float:right}dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:18px 0}
+dialog dt{color:var(--muted)}dialog dd{margin:0}dialog ol{list-style:none;padding:0;margin:10px 0 0}
+dialog ol li{border-top:1px solid var(--line);padding:8px 0}dialog time{color:var(--muted);font-size:.88rem;display:block}
+#send{position:fixed;inset:auto 0 0;background:#141617;color:#eceeee;padding:12px 0;border-top:3px solid var(--accent)}
+#send .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+#send .btn{background:var(--accent);border-color:var(--accent);color:#fff}
+#msg{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px;border-radius:6px;border:0;background:#fff;color:#141617}
+footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inherit}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .list li{grid-template-columns:auto minmax(0,1fr)}.list .due{grid-column:2}.confirm li{grid-template-columns:minmax(0,1fr)}.confirm .yn{grid-column:1}}
+.confirm li{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:640px){.confirm li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><h1>Mon cockpit</h1><p id="when"></p></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <div class="key" id="key"></div>
+</div></header>
+<main class="in">
+  <section id="s-confirm"><div class="head"><h2>À trancher</h2><p>Ce que Claude a trouvé et n'a pas décidé seul</p></div><ul class="list confirm" id="confirm"></ul></section>
+  <section><div class="head"><h2>Prochaines actions</h2><p>Coche ce que tu as fait</p></div><div id="next"></div></section>
+  <section><div class="head"><h2>Pipeline</h2><p>Clique sur un deal pour voir son historique</p></div><div class="stages" id="stages"></div></section>
+  <section id="s-watch"><div class="head"><h2>À surveiller</h2></div><ul class="watch" id="watch"></ul></section>
+  <footer>Cette page est le reflet de tes fichiers : elle se met à jour quand Claude met ton cockpit à jour. Elle contient tes données clients, garde-la privée. Modèle : <a href="https://freelancemax.fr/ai-harness">freelancemax.fr</a></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<div id="send" hidden><div class="in"><span id="count" role="status"></span><button class="btn" id="copy" type="button">Copier pour Claude</button><textarea id="msg" readonly hidden aria-label="Message à coller dans Claude"></textarea></div></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const eur = (n) => (n == null ? "à chiffrer" : Math.round(n).toLocaleString("fr-FR") + " €");
+const COLORS = ["lead", "nurturing", "talking", "proposal", "mission"];
+const col = (s) => `var(--${COLORS.includes(s) ? s : "other"})`;
+const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const short = (iso) => day(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(day(iso).getFullYear() !== today.getFullYear() && { year: "numeric" }) });
+const due = (iso) => {
+  if (!iso) return '<span class="due">sans date</span>';
+  const n = Math.round((day(iso) - today) / 864e5);
+  return `<span class="due${n < 0 ? " late" : ""}">${n < 0 ? `${short(iso)}, en retard` : n === 0 ? "aujourd'hui" : n === 1 ? "demain" : short(iso)}</span>`;
+};
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+$("when").textContent = `Mis à jour le ${day(D.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${D.time}`;
+const p1 = D.items.filter((x) => x.p === 1).length;
+$("kpis").innerHTML = [[p1, p1 > 1 ? "actions à faire maintenant" : "action à faire maintenant", p1 > 0], [D.confirm.length, "à trancher", false], [eur(D.open), "de deals à signer", false], [eur(D.weighted), "selon tes chances de signer", false]]
+  .map(([n, l, hot]) => `<div${hot ? ' class="hot"' : ""}><b>${n}</b><span>${l}</span></div>`).join("");
+
+const groups = D.stages.map((s) => ({ ...s, deals: D.deals.filter((d) => d.stage === s.id) })).filter((s) => s.deals.length);
+const sum = (g) => g.deals.reduce((a, d) => a + (d.value ?? 0), 0);
+const total = groups.reduce((a, g) => a + sum(g), 0) || 1;
+$("bar").innerHTML = "<i></i>" + groups.map((g) => `<u style="background:${col(g.id)};flex-grow:${(sum(g) / total) * 6}"></u>`).join("") + "<i></i>";
+$("key").innerHTML = groups.map((g) => `<span style="--c:${col(g.id)}">${esc(g.label)}${sum(g) ? ` : ${eur(sum(g))}` : ""}</span>`).join("");
+
+$("s-confirm").hidden = !D.confirm.length;
+$("confirm").innerHTML = D.confirm.map((c, i) => `<li><div><span class="who">${esc(c.who)}</span> ${esc(c.text)}<small>${esc(c.source)}</small></div>
+  <div class="yn"><button class="btn" type="button" data-c="${i}" data-a="ok" aria-pressed="false">Ok</button><button class="btn" type="button" data-c="${i}" data-a="non" aria-pressed="false">Non</button></div></li>`).join("");
+
+$("next").innerHTML = [[1, "Maintenant"], [2, "Cette semaine"], [3, "Plus tard"]].map(([p, h]) => {
+  const rows = D.items.map((x, i) => ({ ...x, i })).filter((x) => x.p === p);
+  if (!rows.length) return p === 1 ? '<p class="empty">Rien d\'urgent. Bonne journée de mission.</p>' : "";
+  return `<div class="p"><h3>${h}</h3><span>${plural(rows.length, "action", "actions")}</span></div><ul class="list">` + rows.map((x) =>
+    `<li><label for="n${x.i}"><input type="checkbox" id="n${x.i}" data-n="${x.i}"><span class="txt"><span class="who">${esc(x.who)}</span> ${esc(x.text)}</span></label>${due(x.due)}</li>`).join("") + "</ul>";
+}).join("");
+
+$("stages").innerHTML = groups.map((g) => `<div class="stage" style="--c:${col(g.id)}"><h3>${esc(g.label)}</h3><p>${plural(g.deals.length, "deal", "deals")}${sum(g) ? `, ${eur(sum(g))}` : ""}</p>` +
+  g.deals.map((d) => `<button class="deal" type="button" data-d="${esc(d.slug)}"><b>${esc(d.company)}<em>${d.value === 0 ? "" : eur(d.value)}</em></b><span>${esc(d.next ?? "Pas de prochaine action")}</span>${due(d.due)}</button>`).join("") + "</div>").join("")
+  || '<p class="empty">Pas encore de deal. Dis à Claude « nouveau lead » et raconte-lui.</p>';
+
+$("s-watch").hidden = !D.watch.length;
+$("watch").innerHTML = D.watch.map(([l, names]) => `<li>${esc(l)} : ${esc(names.join(", "))}</li>`).join("");
+
+const picked = {};
+const message = () => {
+  const done = [...document.querySelectorAll("[data-n]:checked")].map((e) => D.items[e.dataset.n]).map((x) => `- fait : ${x.who}, ${x.text}`);
+  const dec = Object.entries(picked).map(([i, a]) => `- ${a} : ${D.confirm[i].who}, ${D.confirm[i].text}`);
+  return [...dec, ...done];
+};
+const refresh = () => {
+  const n = message().length;
+  $("send").hidden = !n; $("msg").hidden = true;
+  $("count").textContent = `${plural(n, "réponse prête", "réponses prêtes")}. Colle-les dans Claude, il met tes fichiers à jour.`;
+  $("copy").textContent = "Copier pour Claude";
+};
+document.addEventListener("change", (e) => { if (e.target.dataset.n) refresh(); });
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-c]"), d = e.target.closest("[data-d]");
+  if (c) {
+    const on = picked[c.dataset.c] === c.dataset.a;
+    if (on) delete picked[c.dataset.c]; else picked[c.dataset.c] = c.dataset.a;
+    document.querySelectorAll(`[data-c="${c.dataset.c}"]`).forEach((b) => b.setAttribute("aria-pressed", String(picked[c.dataset.c] === b.dataset.a)));
+    refresh();
+  }
+  if (d) {
+    const x = D.deals.find((k) => k.slug === d.dataset.d);
+    const f = [["Étape", D.stages.find((s) => s.id === x.stage)?.label ?? x.stage], ["Montant", eur(x.value)], ["Contact", x.contact], ["Mission", x.what], ["Quand", x.when], ["Prochaine action", x.next && `${x.next}${x.due ? ` (${short(x.due)})` : ""}`], ["Dernier contact", x.last && short(x.last)]].filter(([, v]) => v);
+    $("dlg").innerHTML = `<button class="btn x" type="button" data-x>Fermer</button><h2 id="dlg-h">${esc(x.company)}</h2><dl>${f.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h3>Historique</h3><ol>${x.history.map((h) => `<li><time>${esc(short(h.date))}</time>${esc(h.text)}</li>`).join("") || "<li>Rien pour l'instant.</li>"}</ol>`;
+    $("dlg").showModal();
+  }
+  if (e.target.closest("[data-x]") || e.target === $("dlg")) $("dlg").close();
+});
+$("copy").addEventListener("click", async () => {
+  const t = "Depuis mon cockpit :\n" + message().join("\n");
+  try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copié"; }
+  catch { $("msg").value = t; $("msg").hidden = false; $("msg").focus(); $("msg").select(); }
+});
+}
+</script>
+</body>
+</html>

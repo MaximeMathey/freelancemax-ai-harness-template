@@ -23,7 +23,7 @@ updated: 2026-12-30
 
 | Company | Stage | Value | Next step | Due | Last touch |
 |---|---|---|---|---|---|
-| [Acme (example)](deals/example-acme.md) | proposal | 4 500 € | Watch for Camille's answer on the proposal; nudge if nothing | 2026-12-16 | 2026-12-09 |
+| [Acme (example)](deals/example-acme.md) | proposal | 4 500 € | Attendre la réponse de Camille sur la proposition, relancer sinon | 2026-12-16 | 2026-12-09 |
 
 ## Hygiene
 

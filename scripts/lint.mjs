@@ -32,7 +32,7 @@ function frontmatter(file) {
   const out = {};
   for (const line of m[1].split("\n")) {
     const i = line.indexOf(":");
-    if (i > 0 && !line.startsWith(" ")) out[line.slice(0, i).trim()] = line.slice(i + 1).replace(/\s+#.*$/, "").trim();
+    if (i > 0 && !line.startsWith(" ")) out[line.slice(0, i).trim()] = line.slice(i + 1).replace(/\s{2,}#.*$/, "").trim();
   }
   return out;
 }

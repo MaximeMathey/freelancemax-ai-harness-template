@@ -40,6 +40,8 @@ Draft the follow-up email the owner would send:
 - No booking link unless the owner asks.
 - Run `review-outgoing`, then create it as a **Gmail draft** in the meeting's email thread when there is one (never send). Save a copy in `cockpit/drafts/YYYY-MM-DD-<company>-recap.md`.
 
+When the owner called this skill directly (not the sync or the daily): `node scripts/cockpit-views.mjs`, `node scripts/lint.mjs`, commit `cockpit: <company>, meeting notes`, push to `main`, refresh the visual cockpit (`dashboard` skill).
+
 ## 5. Reply
 
 In 4 lines max: what changed in the deal, the next step and date, the tasks created, and "recap draft ready in Gmail" if any.

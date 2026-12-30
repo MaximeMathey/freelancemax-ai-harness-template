@@ -9,7 +9,7 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
 
 ## Steps
 
-1. **Check the repo.** Run `git remote -v` and ask the owner to confirm the GitHub repo is **private** (their pipeline and meeting notes will live in it). If it is public, stop and say so: they create a private copy first ("Use this template" → Private). Then `git config core.hooksPath .githooks` (the linter runs before each commit).
+1. **Check the repo.** Run `git remote -v` and ask the owner to confirm the GitHub repo is **private** (their pipeline and meeting notes will live in it). If it is public, stop and say so: they create a private copy first ("Use this template" → Private). Then `git config core.hooksPath .githooks` (the linter runs before each commit). In a Claude project, also check that its instructions allow pushing the cockpit to `main` (README, step 2 has the text to paste); if not, give it to them.
 
 2. **Check the connectors.** Try one harmless read on each and report in one line per tool:
    - Gmail: search the last 3 sent emails (`in:sent`).
@@ -25,7 +25,7 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
    - Ask: "Who are you talking to right now about a mission? Who is waiting for a proposal? Who are your current clients?"
    - Cross-check with the last 30 days of calendar events with external people and Granola meetings: suggest the ones they did not name ("I also see a call with X on 2026-12-02: a prospect?").
    - For each confirmed one, create `cockpit/deals/<company>.md` from `_template.md`, with the stage, the next step and its date. Unknowns stay `TBD`.
-   - Ask for 3 to 5 open admin or content tasks for `tasks.md`.
+   - Ask for 3 to 5 open admin or content tasks for `tasks.md`, and rename its task groups in their language.
 
 6. **First views.** `node scripts/cockpit-views.mjs`, then `node scripts/lint.mjs`. Show the P1 list.
 
@@ -33,9 +33,13 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
 
    Optional, only if they ask to keep the full Granola notes in the repo: `scripts/granola-sync.mjs`. It needs the Business plan; they add the key as the repository secret `GRANOLA_API_KEY` themselves (never paste it in chat), and the repository variable `GRANOLA_SYNC` = `on` (without it the hourly job stays off and uses no Actions minutes).
 
-8. **Commit and push to `main`**: set `last_sync`, `last_daily` and `last_weekly` in `cockpit/state.md` to now, commit `setup: first profile, voice and pipeline`, `git push origin HEAD:main`. Only then run `/sync` once together, so they see what it does.
+8. **Commit and push to `main`**: set `last_sync`, `last_daily` and `last_weekly` in `cockpit/state.md` to now, commit `setup: first profile, voice and pipeline`, `git push origin HEAD:main`.
 
-9. **Close.** Tell the owner what to remember: the sync runs on its own on weekdays, "/daily" in the morning to decide, "prépare-moi un mail pour X" when they need one.
+9. **The visual cockpit.** Run the `dashboard` skill: it creates the private artifact with their real deals and saves its link. Give them the link and tell them to bookmark it. In two lines: what is on it, and that they can tick actions and paste the message back to Claude.
+
+10. **First sync.** Run `/sync` once together, so they see what it does and the page refresh.
+
+11. **Close.** Tell the owner what to remember: the sync runs on its own on weekdays, the cockpit link to see where they are, "/daily" in the morning to decide, "prépare-moi un mail pour X" when they need one.
 
 ## Rules
 

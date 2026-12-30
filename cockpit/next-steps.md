@@ -8,8 +8,8 @@ updated: 2026-12-30
 
 ## P1, do now
 
-- **Admin**: Send the November invoices (2026-12-12)
-- **Acme (example)**: Watch for Camille's answer on the proposal; nudge if nothing (2026-12-16, proposal)
+- **Admin**: Envoyer les factures de novembre (2026-12-12)
+- **Acme (example)**: Attendre la réponse de Camille sur la proposition, relancer sinon (2026-12-16, proposal)
 
 ## P2, this week
 

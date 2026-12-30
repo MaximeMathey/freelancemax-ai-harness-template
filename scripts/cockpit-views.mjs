@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Regenerates the cockpit's two views: cockpit/pipeline.md and cockpit/next-steps.md.
+ * Regenerates the cockpit's views: cockpit/pipeline.md, cockpit/next-steps.md, and the visual cockpit
+ * scratch/cockpit.html (not committed: the `dashboard` skill publishes it as a private Claude artifact).
  * Zero dependencies: Node 18+.
  *
  * Usage: node scripts/cockpit-views.mjs [YYYY-MM-DD]   (default: today in TZ_NAME, Europe/Paris by default)
@@ -41,7 +42,7 @@ function frontmatter(file) {
   if (!m) return out;
   for (const line of m[1].split("\n")) {
     const i = line.indexOf(":");
-    if (i > 0 && !line.startsWith(" ")) out[line.slice(0, i).trim()] = line.slice(i + 1).replace(/\s+#.*$/, "").trim();
+    if (i > 0 && !line.startsWith(" ")) out[line.slice(0, i).trim()] = line.slice(i + 1).replace(/\s{2,}#.*$/, "").trim();
   }
   return out;
 }
@@ -78,12 +79,12 @@ function prio(due, deal) {
 }
 
 const items = [];
-tasks.forEach((t, i) => items.push({ p: prio(t.due), due: t.due ?? "9999", kind: 0, key: String(i).padStart(5, "0"),
+tasks.forEach((t, i) => items.push({ p: prio(t.due), due: t.due ?? "9999", kind: 0, key: String(i).padStart(5, "0"), who: t.group, text: t.text,
   line: `- **${t.group}**: ${t.text} (${t.due ?? "no date"})` }));
 for (const d of open) {
   if (isNone(d.next_step)) continue;
   const due = isNone(d.next_step_due) ? null : d.next_step_due;
-  items.push({ p: prio(due, d), due: due ?? "9999", kind: 1, key: d.slug,
+  items.push({ p: prio(due, d), due: due ?? "9999", kind: 1, key: d.slug, who: d.company ?? d.slug, text: d.next_step,
     line: `- **${d.company ?? d.slug}**: ${d.next_step} (${due ?? "no date"}, ${(LABEL[d.stage] ?? d.stage).toLowerCase()})` });
 }
 items.sort((a, b) => a.p - b.p || cmp(a.due, b.due) || a.kind - b.kind || cmp(a.key, b.key));
@@ -110,7 +111,7 @@ for (const [s, lab, inPipe] of STAGES) {
 }
 pl.push(`| **Open pipeline** | **${n}** | **${eur(v)}** | **${eur(w)}** |`, "");
 
-const order = ["mission", "proposal", "talking", "nurturing", "lead"];
+const order = STAGES.map(([s]) => s).filter((s) => !CLOSED.has(s)).reverse();
 const rank = Object.fromEntries(order.map((s, i) => [s, i]));
 const rows = open.filter((d) => d.stage in rank).sort((a, b) => rank[a.stage] - rank[b.stage]
   || cmp(isNone(a.next_step_due) ? "9999" : a.next_step_due, isNone(b.next_step_due) ? "9999" : b.next_step_due) || cmp(a.slug, b.slug));
@@ -137,5 +138,31 @@ pl.push("", "## Hygiene", "",
   `- No touch for 21+ days and nothing planned: ${stale.join(", ") || "none"}`);
 if (unknown.length) pl.push(`- Unknown stage (fix it, see config.md): ${unknown.join(", ")}`);
 fs.writeFileSync(path.join(C, "pipeline.md"), pl.join("\n") + "\n");
+
+// The visual cockpit: scripts/cockpit-page.html with the data put in.
+const FR = { lead: "Lead", nurturing: "À entretenir", talking: "En discussion", proposal: "Proposition", mission: "Mission" };
+const str = (v) => (isNone(v) ? null : v);
+const history = (slug) => (read(path.join(C, "deals", `${slug}.md`)).split(/\n## History[^\n]*\n/)[1] ?? "").split(/\n## /)[0].split("\n")
+  .map((l) => l.match(/^- (\d{4}-\d{2}-\d{2})\s*[:—-]\s*(.+)$/)).filter(Boolean).map((m) => ({ date: m[1], text: m[2].trim() })).reverse();
+const stateFile = path.join(C, "state.md");
+const toConfirm = fs.existsSync(stateFile) ? (read(stateFile).split(/\n## To confirm\n/)[1] ?? "").split(/\n## /)[0] : "";
+const confirm = toConfirm.replace(/\n[ \t]+(?=\S)/g, " ").split("\n").filter((l) => /^[-*] /.test(l)).map((l) => {
+  const f = l.slice(2).replace(/^\[[ x]\]\s*/, "").replace(/\*\*/g, "").split(/\s*\|\s*/).map((x) => x.trim()).filter(Boolean);
+  const source = f.length > 1 && /^source\s*:/i.test(f.at(-1)) ? f.pop().replace(/^source\s*:\s*/i, "") : "";
+  if (f.length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(f[0])) f.shift();
+  return { who: f.length > 1 ? f.shift() : "", text: f.join(", "), source };
+}).filter((c) => c.text);
+const data = {
+  date: today, time: new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date()),
+  open: v, weighted: w, confirm,
+  stages: STAGES.filter(([s]) => !CLOSED.has(s)).map(([id, label]) => ({ id, label: FR[id] ?? label })),
+  items: items.map(({ p, due, who, text }) => ({ p, due: day(due) == null ? null : due, who, text })),
+  deals: open.map((d) => ({ slug: d.slug, company: name(d), stage: d.stage, value: num(d.value_eur), contact: str(d.contact), what: str(d.what), when: str(d.when),
+    next: str(d.next_step), due: day(d.next_step_due) == null ? null : d.next_step_due, last: day(d.last_touch) == null ? null : d.last_touch, history: history(d.slug) })),
+  watch: [["Prochaine action en retard", overdue], ["Pas de prochaine action ou pas de date", noStep], ["Montant à chiffrer", tbd], ["Sans contact depuis 21 jours", stale], ["Étape inconnue", unknown]].filter(([, l]) => l.length),
+};
+fs.mkdirSync(path.join(ROOT, "scratch"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "scratch", "cockpit.html"),
+  read(path.join(ROOT, "scripts", "cockpit-page.html")).replace("__DATA__", () => JSON.stringify(data).replace(/</g, "\\u003c")));
 
 console.log(`cockpit-views: ${items.length} next steps, ${open.length} open deals (${today})`);

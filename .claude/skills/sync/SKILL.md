@@ -26,12 +26,12 @@ From 24 hours **before** `last_sync` in `cockpit/state.md` to now (the last 48 h
    | a dated History line, `last_touch` | a stage change, a deal to close, a new `value_eur` |
    | a next step and date said in the meeting or email | a new deal (unknown company or person) |
    | a task the owner took on in a meeting | a note or email that fits two deals, or none |
-   | an action the owner already did | a meeting with no notes: "how did it go?" |
+   | an action the owner already did | a meeting with no notes: "did it take place?" |
 
-   One line per item to confirm: `- YYYY-MM-DD | <company> | <what it says, and the change proposed> | source: <meeting or email, date>`. Don't add one that is already there.
+   One line per item to confirm: `- YYYY-MM-DD | <company> | <what it says, and the change proposed> | source: <meeting or email, date>`. Don't add one that is already there. Word it in the owner's language, as a question that ok or no answers (« Call du 2026-12-30 sans notes : il a eu lieu ? », « Ce mail concerne Acme ? »): the visual cockpit shows Ok and Non on each line.
 6. **Recap drafts.** A meeting that ended on a follow-up to send: prepare it as `meeting-notes` step 4 says (Gmail draft, never sent).
-7. **Views, lint, push.** The other skills called in this run write the files but leave the commit to this step. `node scripts/cockpit-views.mjs`, set `last_sync` to now (ISO date and time), `node scripts/lint.mjs`, commit `sync: YYYY-MM-DD HH:MM`, then `git push origin HEAD:main`. Rejected → `git pull --rebase origin main`, run the views again, push again. Nothing new → still update `last_sync`.
-8. **Message**, under 10 lines, in the owner's language: what was updated (one line per deal), drafts ready in Gmail, how many items wait for the daily, and any tool that could not be read. In the evening: tomorrow's meetings.
+7. **Views, lint, push.** The other skills called in this run write the files but leave the commit to this step. `node scripts/cockpit-views.mjs`, set `last_sync` to now (ISO date and time), `node scripts/lint.mjs`, commit `sync: YYYY-MM-DD HH:MM`, then `git push origin HEAD:main`. Rejected → `git pull --rebase origin main`, run the views again, push again. Nothing new → still update `last_sync`. Then refresh the visual cockpit (`dashboard` skill).
+8. **Message**, under 10 lines, in the owner's language: what was updated (one line per deal), drafts ready in Gmail, how many items wait for the daily, the cockpit link, and any tool that could not be read. In the evening: tomorrow's meetings.
 
 ## Rules
 
@@ -45,6 +45,6 @@ From 24 hours **before** `last_sync` in `cockpit/state.md` to now (the last 48 h
 
 Created once, at setup, with the owner's yes: weekdays, one before they start (default 08:00) and one at the end of the day (default 18:30), in their time zone, on this repository, with the Gmail, Google Calendar and Granola connectors. Prompt:
 
-> Run the `sync` skill of this repository from start to end. Nobody is there to answer: apply what the skill says to apply, and leave the rest under "To confirm". Push your commit directly to the `main` branch, not to another branch.
+> Run the `sync` skill of this repository from start to end. Nobody is there to answer: apply what the skill says to apply, and leave the rest under "To confirm". Push your commit directly to the `main` branch, not to another branch. Then update the private cockpit artifact whose link is in `cockpit/state.md`.
 
 "Push to `main`" has to stay in the prompt: by default a scheduled task pushes to a separate branch, which the next session would not see.

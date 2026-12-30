@@ -10,10 +10,10 @@ register: vous
 stage: proposal
 value_eur: 4500
 probability: 0.60
-next_step: Watch for Camille's answer on the proposal; nudge if nothing
+next_step: Attendre la réponse de Camille sur la proposition, relancer sinon
 next_step_due: 2026-12-16
-what: Fixed-price mission, 3 weeks
-when: Start in January 2027
+what: Mission au forfait, 3 semaines
+when: Démarrage en janvier 2027
 budget: TBD
 last_touch: 2026-12-09
 source: referral
@@ -34,5 +34,5 @@ An example deal so the views show something on day one. The `setup` skill delete
 - Camille Martin, CEO, decides (vous)
 
 ## History
-- 2026-12-02: Created. Intro by a former client, discovery call.
-- 2026-12-09: Proposal sent by email.
+- 2026-12-02: Créé. Intro d'un ancien client, premier call.
+- 2026-12-09: Proposition envoyée par mail.

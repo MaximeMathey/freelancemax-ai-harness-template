@@ -10,7 +10,7 @@ Tick with `[x]` and add ` | done: YYYY-MM-DD`. One task = one action. The weekly
 ## Open
 
 ### Admin
-- [ ] Send the November invoices | due: 2026-12-12 | context: example task, delete me
+- [ ] Envoyer les factures de novembre | due: 2026-12-12 | context: exemple, à supprimer
 
 ### Prospecting
 

@@ -42,7 +42,7 @@ The morning and evening `sync` keeps the files current. The daily covers what is
 
 7. **On Fridays, the week.** Add the `weekly-review` skill to the same conversation, after the decisions. Also when `last_weekly` is more than 7 days old (a missed Friday), or when the owner asks for it ("weekly") on another day.
 
-8. **Apply the answers.** On each decision: `update-deal` (or tick the task), and remove its line from `## To confirm`; a no moves it to `## Answered no`. A "nudge" → draft it with the `inbox` skill (never send). Then `node scripts/cockpit-views.mjs`, `node scripts/lint.mjs`, set `last_daily` in `cockpit/state.md` to now (not `last_sync`: the sync keeps its own window), commit `daily: YYYY-MM-DD`, push to `main`.
+8. **Apply the answers.** On each decision: `update-deal` (or tick the task), and remove its line from `## To confirm`; a no moves it to `## Answered no`. A "nudge" → draft it with the `inbox` skill (never send). Then `node scripts/cockpit-views.mjs`, `node scripts/lint.mjs`, set `last_daily` in `cockpit/state.md` to now (not `last_sync`: the sync keeps its own window), commit `daily: YYYY-MM-DD`, push to `main`, refresh the visual cockpit (`dashboard` skill).
 
 ## Rules
 

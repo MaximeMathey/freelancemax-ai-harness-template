@@ -17,17 +17,18 @@ Ce modèle est tiré du système que j'utilise tous les jours pour mon activité
 
 ## Le cockpit
 
-C'est le dossier `cockpit/`. Tu peux le lire sur GitHub, ou demander à Claude ce qu'il y a dedans.
+![Le cockpit, avec des noms inventés](.github/cockpit.png)
 
-| | Ce que tu y trouves |
-|---|---|
-| **Pipeline** (`pipeline.md`) | Tous tes deals ouverts : étape, montant, prochaine action, dernier contact, et ce qui cloche (relance en retard, montant manquant). |
-| **Prochaines actions** (`next-steps.md`) | Tes relances et tes tâches dans une seule liste, classées en P1 (maintenant), P2 (cette semaine) et P3 (plus tard). |
-| **Deals** (`deals/`) | Une fiche par prospect ou client, avec le contexte, les personnes et l'historique daté. |
-| **Tâches** (`tasks.md`) | Le reste : factures, contenu, réseau. |
-| **Journal** (`journal/`) | Le bilan de chaque semaine. |
+Au `/setup`, Claude te crée cette page : un artefact Claude, c'est-à-dire une page web privée sur ton compte Claude, avec tes vrais deals. Tu l'ouvres sur ton ordi ou ton téléphone, et elle se met à jour toute seule, en semaine, matin et soir.
 
-Le pipeline et les prochaines actions se génèrent à partir des fiches et des tâches : tu ne mets rien à jour à la main.
+- **À trancher** : ce que Claude a trouvé et n'a pas décidé seul. Tu réponds ok ou non.
+- **Prochaines actions** : tes relances et tes tâches dans une seule liste, de « maintenant » à « plus tard ».
+- **Pipeline** : tes deals par étape, avec le montant, la prochaine action et l'historique en un clic.
+- **À surveiller** : les relances en retard, les montants manquants, les deals sans nouvelles.
+
+Tu coches ce qui est fait, tu cliques sur « Copier pour Claude », tu colles le message dans Claude : il met tout à jour.
+
+Derrière la page, il y a des fichiers texte, dans le dossier `cockpit/` : une fiche par deal, tes tâches, et le bilan de chaque semaine. Ce sont eux qui font foi, la page n'en est que le reflet.
 
 ## Ce que Claude sait faire
 
@@ -50,11 +51,18 @@ Claude n'envoie rien et ne touche pas à ton agenda sans ton accord explicite.
 ## Installation
 
 1. **Crée ta copie en privé.** Sur cette page GitHub : « Use this template » → « Create a new repository » → coche **Private**. Ton pipeline et tes notes de réunion vont vivre dedans : jamais en public.
-2. **Ouvre-la dans Claude.** Va sur [claude.ai/code](https://claude.ai/code) (ou l'onglet Code de l'appli), connecte GitHub, puis installe l'appli GitHub de Claude quand on te le propose et donne-lui accès à ta copie. Elle apparaît alors dans la liste des repos : choisis-la.
-3. **Connecte tes outils** : Gmail, Google Calendar et Granola, dans les [connecteurs de Claude](https://claude.ai/customize/connectors).
-4. **Tape `/setup`** (environ 20 minutes). Claude te pose quelques questions sur ton activité, apprend ton style à partir de tes mails envoyés, crée tes premiers deals avec toi et programme les mises à jour du matin et du soir.
+2. **Crée un projet dans Claude.** Ouvre [tes projets](https://claude.ai/code/projects/browse), clique sur « New project » et ajoute ta copie dans le contexte. Si Claude te demande de connecter GitHub ou d'installer son appli GitHub, donne-lui accès à ta copie. Ensuite, colle ceci dans les instructions du projet :
 
-Pourquoi l'onglet Code et pas une conversation classique ? Dans une conversation classique, Claude peut lire un repo GitHub mais pas y écrire : il ne pourrait pas tenir ton cockpit à jour. Tu n'as pas de code à écrire pour autant, tu lui parles normalement.
+   ```
+   Mon cockpit de freelance vit dans le repo GitHub de ce projet. Lis son AGENTS.md avant de répondre.
+   Quand j'écris « /setup », « /daily » ou « /sync », suis le skill du même nom, du début à la fin.
+   Quand mon cockpit change, enregistre et pousse directement sur la branche main, sans me demander.
+   ```
+
+3. **Connecte tes outils** : Gmail, Google Calendar et Granola, dans les [connecteurs de Claude](https://claude.ai/customize/connectors).
+4. **Tape `/setup`** (environ 20 minutes). Claude te pose quelques questions sur ton activité, apprend ton style à partir de tes mails envoyés, crée tes premiers deals avec toi et programme les mises à jour du matin et du soir. À la fin, tu as le lien de ton cockpit.
+
+Les projets sont en bêta : si tu ne les vois pas dans ton compte, ouvre [claude.ai/code](https://claude.ai/code), choisis ta copie dans la liste des repos et parle à Claude de la même façon. Une conversation classique ne suffit pas : Claude peut y lire un repo GitHub, mais pas y écrire.
 
 ## Au quotidien
 
@@ -65,6 +73,7 @@ Pourquoi l'onglet Code et pas une conversation classique ? Dans une conversation
 | « Relance Acme » | Un brouillon de relance dans Gmail, dans ton style, relu avant de te le montrer. |
 | « Nouveau lead : Léa, CEO de Studio Nord, vue au salon » | Une fiche deal créée, avec une première action. |
 | « Trop long, et je ne dis jamais "n'hésite pas" » | La règle rejoint ton style (`me/tone-of-voice.md`), le prochain brouillon en tient compte. |
+| « Ouvre mon cockpit » | Le lien de ta page, à jour. |
 | `/sync` | La mise à jour tout de suite, sans attendre celle du soir. |
 
 Ce qui se passe sur LinkedIn, WhatsApp ou au téléphone sans Granola, Claude ne le voit pas : dis-le-lui en une phrase, il le note.
@@ -76,7 +85,7 @@ me/                 qui tu es (profile.md) et comment tu écris (tone-of-voice.m
 cockpit/            ton cockpit (voir plus haut), avec tes étapes de vente (config.md)
                     et les brouillons pas encore envoyés (drafts/)
 sources/            les documents bruts que tu donnes à Claude
-scripts/            génération du pipeline et vérification des fichiers
+scripts/            génération du cockpit et vérification des fichiers
 .claude/skills/     ce que Claude sait faire
 AGENTS.md           les règles que Claude suit dans ce repo
 ```
