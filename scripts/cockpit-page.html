@@ -63,7 +63,12 @@ section{padding-top:32px}
 .card:hover{border-color:var(--ink)}.card.moved{border:2px dashed var(--proposal)}.card.done .txt,.card.done b{text-decoration:line-through;opacity:.6}
 .card em{font-style:normal;font-weight:600}.act{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:3px;padding-top:4px}
 .act label{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:600;cursor:pointer}.act input{width:20px;height:20px;accent-color:var(--accent)}
-select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:0 6px;max-width:100%}.act select{appearance:none;width:74px;text-align:center;font-size:.85rem;padding:0 4px;cursor:pointer}.act input{margin:0}
+.act button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.85rem;white-space:nowrap}.act button:hover{border-color:var(--ink)}
+#menu{position:fixed;inset:auto;margin:0;width:256px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px #0003}
+#menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;height:44px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:.92rem;font-weight:600;text-align:left;white-space:nowrap}
+#menu button:hover,#menu button:focus-visible{background:var(--sunk)}#menu small{color:var(--muted);font-weight:400;font-size:.85rem;white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:6px}.steps .btn{font-size:.9rem;padding:0 12px}
+.act input{margin:0}
 .odds{list-style:none;margin:0;padding:0;max-width:760px}.odds li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:4px 16px;padding:9px 0;border-top:1px solid var(--line)}.odds li:first-child{border-top:0}.odds b{font-variant-numeric:tabular-nums}.sub{color:var(--muted);font-size:.94rem;max-width:70ch;margin:10px 0 8px}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:16px;color:var(--muted)}
 .watch{margin:0;padding-left:20px}.watch li{margin:4px 0}
@@ -77,7 +82,7 @@ dialog ol li{border-top:1px solid var(--line);padding:8px 0}dialog time{color:va
 #send .btn{background:var(--accent);border-color:var(--accent);color:#fff}
 #msg{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px;border-radius:6px;border:0;background:#fff;color:#141617}
 footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inherit}
-@media(max-width:640px){.board{grid-auto-columns:minmax(230px,1fr)}.act select{width:96px;font-size:16px;min-height:44px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.board{grid-auto-columns:minmax(230px,1fr)}.act button{min-height:44px}dt.wide,.steps{grid-column:1/-1}dt.wide{margin-bottom:-4px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .list li{grid-template-columns:auto minmax(0,1fr)}.list .due{grid-column:2}.confirm li{grid-template-columns:minmax(0,1fr)}.confirm .yn{grid-column:1}}
 .confirm li{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:640px){.confirm li{grid-template-columns:minmax(0,1fr)}}
@@ -106,6 +111,7 @@ footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inher
   <footer>Cette page est le reflet de tes fichiers : elle se met à jour quand Claude met ton cockpit à jour. Elle contient tes données clients, garde-la privée. Modèle : <a href="https://freelancemax.fr/ai-harness">freelancemax.fr</a></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<div id="menu" popover role="menu" aria-label="Reporter à"></div>
 <div id="send" hidden><div class="in"><span id="count" role="status"></span><button class="btn" id="copy" type="button">Copier pour Claude</button><textarea id="msg" readonly hidden aria-label="Message à coller dans Claude"></textarea></div></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
@@ -164,7 +170,7 @@ const drawTasks = () => {
     return `<div class="col ${id}" data-col="${id}"><h3>${h}<small>${rows.length}</small></h3>` + (rows.map(({ i, who, text }) =>
       `<article class="card${done.has(i) ? " done" : ""}${moved[i] ? " moved" : ""}" draggable="true" data-item="${i}"><b>${esc(who)}</b><span class="txt">${esc(text)}</span>${due(dueOf(i))}
       <div class="act"><label><input type="checkbox" id="n${i}" data-n="${i}"${done.has(i) ? " checked" : ""}> Fait</label>
-      <select id="m${i}" data-mv="${i}" aria-label="Reporter : ${esc(text)}"><option value="">Reporter</option>${COLS.filter(([c, , d]) => c !== id && (d || bucket(D.items[i].due) === c)).map(([c, l]) => `<option value="${c}">${l}</option>`).join("")}</select></div></article>`).join("") || '<p class="none">Rien</p>') + "</div>";
+      <button type="button" id="m${i}" data-mv="${i}" popovertarget="menu" aria-haspopup="menu" aria-label="Reporter : ${esc(text)}">Reporter</button></div></article>`).join("") || '<p class="none">Rien</p>') + "</div>";
   }).join("");
 };
 const drawDeals = () => {
@@ -231,9 +237,32 @@ const moveDeal = (slug, s) => { const d = D.deals.find((x) => x.slug === slug); 
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.dataset.n) { const i = +t.dataset.n; if (t.checked) done.add(i); else done.delete(i); t.closest(".card").classList.toggle("done", t.checked); refresh(); }
-  if (t.dataset.mv) { const i = t.dataset.mv; moveItem(+i, t.value); $("m" + i).focus(); }
-  if (t.dataset.st) moveDeal(t.dataset.st, t.value);
 });
+// "Reporter": one menu for all the cards, filled and placed before the browser opens it
+let from = null; // the button that opened it, and where it was
+const openMenu = (b) => {
+  const i = +b.dataset.mv, own = D.items[i].due, now = bucket(dueOf(i));
+  const rows = COLS.filter(([c]) => c !== now && canDrop(i, c)).map(([c, l, d]) => [c, l, bucket(own) === c ? own : d]);
+  $("menu").innerHTML = rows.map(([c, l, d]) => `<button type="button" role="menuitem" data-to="${c}" data-i="${i}">${l}<small>${d ? short(d) : ""}</small></button>`).join("");
+  const r = b.getBoundingClientRect();
+  from = [b, r.top, r.left];
+  const h = rows.length * 44 + 14, st = $("menu").style;
+  st.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - 264)) + "px";
+  st.top = Math.max(8, r.bottom + 6 + h > innerHeight && r.top - 6 - h > 0 ? r.top - 6 - h : r.bottom + 6) + "px";
+};
+$("menu").addEventListener("toggle", (e) => { if (e.newState === "open") $("menu").querySelector("button")?.focus({ preventScroll: true }); });
+$("menu").addEventListener("keydown", (e) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const l = [...$("menu").children]; l[(l.indexOf(document.activeElement) + step + l.length) % l.length].focus();
+});
+addEventListener("scroll", () => {
+  if (!$("menu").matches(":popover-open")) return;
+  const r = from[0].getBoundingClientRect();
+  if (Math.abs(r.top - from[1]) + Math.abs(r.left - from[2]) > 4) $("menu").hidePopover();
+}, true);
+
 // Drag a card to another column (mouse); the menus do the same on a phone
 let drag = null;
 const target = (e) => {
@@ -261,7 +290,10 @@ document.addEventListener("drop", (e) => {
 document.addEventListener("dragend", () => { drag = null; clear(); });
 
 document.addEventListener("click", (e) => {
-  const c = e.target.closest("[data-c]"), d = e.target.closest("[data-d]");
+  const c = e.target.closest("[data-c]"), d = e.target.closest("[data-d]"), mv = e.target.closest("[data-mv]"), to = e.target.closest("[data-to]"), st = e.target.closest("[data-st]");
+  if (mv) openMenu(mv);
+  if (to) { $("menu").hidePopover(); moveItem(+to.dataset.i, to.dataset.to); $("m" + to.dataset.i).focus({ preventScroll: true }); }
+  if (st) { moveDeal(st.dataset.slug, st.dataset.st); document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-pressed", String(b === st))); }
   if (c) {
     if (picked[c.dataset.c] === c.dataset.a) delete picked[c.dataset.c]; else picked[c.dataset.c] = c.dataset.a;
     document.querySelectorAll(`[data-c="${c.dataset.c}"]`).forEach((b) => b.setAttribute("aria-pressed", String(picked[c.dataset.c] === b.dataset.a)));
@@ -270,7 +302,7 @@ document.addEventListener("click", (e) => {
   if (d) {
     const x = D.deals.find((k) => k.slug === d.dataset.d);
     const f = [["Montant", eur(x.value)], ["Contact", x.contact], ["Mission", x.what], ["Quand", x.when], ["Prochaine action", !x.closed && x.next && `${x.next}${x.due ? ` (${short(x.due)})` : ""}`], ["Dernier contact", x.last && short(x.last)], ["Finie le", x.closed && short(x.closed)]].filter(([, v]) => v);
-    $("dlg").innerHTML = `<button class="btn x" type="button" data-x>Fermer</button><h2 id="dlg-h">${esc(x.company)}</h2><dl><dt><label for="st">Étape</label></dt><dd><select id="st" data-st="${esc(x.slug)}">${D.stages.map((s) => `<option value="${s.id}"${s.id === stageOf(x) ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></dd>${f.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h3>Historique</h3><ol>${x.history.map((h) => `<li><time>${esc(short(h.date))}</time>${esc(h.text)}</li>`).join("") || "<li>Rien pour l'instant.</li>"}</ol>`;
+    $("dlg").innerHTML = `<button class="btn x" type="button" data-x>Fermer</button><h2 id="dlg-h">${esc(x.company)}</h2><dl><dt class="wide">Étape</dt><dd class="steps" role="group" aria-label="Étape">${D.stages.map((s) => `<button class="btn" type="button" data-slug="${esc(x.slug)}" data-st="${s.id}" aria-pressed="${s.id === stageOf(x)}">${esc(s.label)}</button>`).join("")}</dd>${f.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h3>Historique</h3><ol>${x.history.map((h) => `<li><time>${esc(short(h.date))}</time>${esc(h.text)}</li>`).join("") || "<li>Rien pour l'instant.</li>"}</ol>`;
     $("dlg").showModal();
   }
   if (e.target.closest("[data-x]") || e.target === $("dlg")) $("dlg").close();
