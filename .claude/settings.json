@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/lint.mjs*)",
+      "Bash(node scripts/cockpit-views.mjs*)",
+      "Bash(git pull*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "ask": [
+      "Edit(/sources/**)"
+    ]
+  }
+}

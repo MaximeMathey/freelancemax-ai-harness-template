@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs the harness linter before every commit. Enable once per clone:
+#   git config core.hooksPath .githooks
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found, lint skipped (install Node 18+ to enable it)"
+  exit 0
+fi
+node scripts/lint.mjs --staged || {
+  echo ""
+  echo "Commit blocked by the linter. Fix the errors above, or ask Claude to."
+  exit 1
+}

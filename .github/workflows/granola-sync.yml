@@ -1,0 +1,42 @@
+# Optional: pulls new Granola meeting notes into sources/ every hour during the day
+# (scripts/granola-sync.mjs). To turn it on, in the repo's Settings > Secrets and variables > Actions:
+#   1. secret GRANOLA_API_KEY: your Granola API key
+#   2. variable GRANOLA_SYNC: on
+# Until the variable is set, the job is skipped and uses no GitHub Actions minutes.
+# Your repo must be PRIVATE: notes include transcripts.
+name: granola-sync
+
+on:
+  schedule:
+    - cron: "20 6-20 * * 1-5"   # UTC, weekdays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: granola-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.GRANOLA_SYNC == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pull new notes
+        env:
+          GRANOLA_API_KEY: ${{ secrets.GRANOLA_API_KEY }}
+          OWNER_NAME: ${{ vars.OWNER_NAME }}
+        run: node scripts/granola-sync.mjs
+      - name: Commit and push
+        run: |
+          git add sources/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="granola-sync" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -m "source: granola notes $(TZ=Europe/Paris date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main

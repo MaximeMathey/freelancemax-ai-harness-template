@@ -1,0 +1,41 @@
+---
+name: setup
+description: First-run setup of the harness with its owner. Use when the owner says "setup", "on commence", "installe-moi le harness", or when me/profile.md still has status stub. Interviews the owner, checks the Gmail, Google Calendar and Granola connectors, learns their tone of voice, imports their first deals and tasks, and deletes the examples.
+---
+
+# Setup
+
+Goal: in about 20 minutes, the owner has a working cockpit with their real deals, and the agent knows who they are and how they write. Do it as a conversation, a few questions at a time, never a long form.
+
+## Steps
+
+1. **Check the repo.** Run `git remote -v` and ask the owner to confirm the GitHub repo is **private** (their pipeline and meeting notes will live in it). If it is public, stop and say so: they create a private copy first ("Use this template" → Private). Then `git config core.hooksPath .githooks` (the linter runs before each commit).
+
+2. **Check the connectors.** Try one harmless read on each and report in one line per tool:
+   - Gmail: search the last 3 sent emails (`in:sent`).
+   - Google Calendar: list today's events.
+   - Granola: list the meetings of the last 7 days.
+   A tool that is missing is not a blocker: say what it adds and how to connect it (Claude's connector settings), and carry on. Granola's connector works on its free plan (own notes and summaries of the last 30 days, no transcripts); Business adds transcripts and the full history. Without Granola, the agent works from what the owner tells it after each call.
+
+3. **Profile** (`me/profile.md`). Ask in 3 rounds of 2 to 4 questions: who they are and their offer; their ideal client and how they find clients; their rates and tools. Prefill what you can see first (email signature in sent mail, recurring meeting titles) and ask them to confirm instead of asking from scratch. Write the file, set `status: current`.
+
+4. **Tone of voice.** Run the `tone-of-voice` skill, setup mode (it reads their sent emails). Show the result in 5 lines and ask what is off.
+
+5. **First deals.** Delete `cockpit/deals/example-acme.md` and the example task in `cockpit/tasks.md`. Then build the real pipeline:
+   - Ask: "Who are you talking to right now about a mission? Who is waiting for a proposal? Who are your current clients?"
+   - Cross-check with the last 30 days of calendar events with external people and Granola meetings: suggest the ones they did not name ("I also see a call with X on 2026-12-02: a prospect?").
+   - For each confirmed one, create `cockpit/deals/<company>.md` from `_template.md`, with the stage, the next step and its date. Unknowns stay `TBD`.
+   - Ask for 3 to 5 open admin or content tasks for `tasks.md`.
+
+6. **First views.** `node scripts/cockpit-views.mjs`, then `node scripts/lint.mjs`. Show the P1 list.
+
+7. **Optional extras**, offered in one message, not pushed:
+   - Granola sync to the repo (`scripts/granola-sync.mjs`): only if their Granola plan gives API access; they add the key as the repository secret `GRANOLA_API_KEY` themselves (never paste it in chat), and the repository variable `GRANOLA_SYNC` = `on` (without it the hourly job stays off and uses no Actions minutes).
+   - A scheduled daily: a recurring task that runs `/daily` every weekday morning.
+
+8. **Commit and push**: `setup: first profile, voice and pipeline`. Set `cockpit/state.md` `last_daily` to now. Tell the owner the three phrases to remember: "daily", "j'ai eu un call avec X", "prépare-moi un mail pour X".
+
+## Rules
+
+- Never copy an email body into `me/` without the owner's yes: examples in `tone-of-voice.md` are picked with them.
+- Personal events and emails (family, health, bank) never go into the cockpit. When unsure, ask.
