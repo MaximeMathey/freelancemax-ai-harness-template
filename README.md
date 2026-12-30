@@ -21,10 +21,8 @@ Ce modèle est tiré du système que j'utilise tous les jours pour mon activité
 
 Au `/setup`, Claude te crée cette page : un artefact Claude, c'est-à-dire une page web privée sur ton compte Claude, avec tes vrais deals. Tu l'ouvres sur ton ordi ou ton téléphone, et elle se met à jour toute seule, en semaine, matin et soir.
 
-- **À trancher** : ce que Claude a trouvé et n'a pas décidé seul. Tu réponds ok ou non.
-- **Prochaines actions** : tes relances et tes tâches dans une seule liste, de « maintenant » à « plus tard ».
-- **Pipeline** : tes deals par étape, avec le montant, la prochaine action et l'historique en un clic.
-- **À surveiller** : les relances en retard, les montants manquants, les deals sans nouvelles.
+- **Onglet « Next steps »** : ce que Claude te demande de trancher (tu réponds ok ou non), puis tes relances et tes tâches dans une seule liste, de « maintenant » à « plus tard ».
+- **Onglet « Pipe »** : tes deals par étape, avec le montant, la prochaine action et l'historique en un clic. En bas, ce qui est à surveiller : relances en retard, montants manquants, deals sans nouvelles.
 
 Tu coches ce qui est fait, tu cliques sur « Copier pour Claude », tu colles le message dans Claude : il met tout à jour.
 

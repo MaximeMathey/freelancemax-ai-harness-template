@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon cockpit</title>
-<meta name="claude:search" content="Le cockpit commercial d'un freelance : décisions à prendre, prochaines actions classées par priorité et pipeline par étape. On coche ce qui est fait et on copie un message pour Claude. Aussi appelé tableau de bord, CRM ou suivi commercial.">
+<meta name="claude:search" content="Le cockpit commercial d'un freelance : un onglet Next steps (décisions à prendre, actions par priorité) et un onglet Pipe (deals par étape). On coche ce qui est fait et on copie un message pour Claude. Aussi appelé tableau de bord, CRM ou suivi commercial.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <!-- Template of the visual cockpit. scripts/cockpit-views.mjs puts the data in and writes scratch/cockpit.html. Colours and type: freelancemax.fr. -->
 <style>
@@ -21,7 +21,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;lin
 h1{font-size:clamp(2.4rem,6vw,3.25rem)}h2{font-size:2rem}h3{font-size:1.35rem;font-weight:800}
 p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--proposal);outline-offset:2px}
-header{background:#141617;color:#eceeee;padding-block:26px 30px}
+header{background:#141617;color:#eceeee;padding-top:26px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px}
 .top p{color:#b4bbbe;font-size:.94rem}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin:26px 0 24px}
@@ -33,7 +33,12 @@ header{background:#141617;color:#eceeee;padding-block:26px 30px}
 .bar u{height:100%;border-radius:5px;flex-basis:14px;flex-shrink:0;min-width:14px;text-decoration:none}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;font-size:.9rem;color:#d5dadb}
 .key span::before,.stage h3::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-right:.45em;box-shadow:0 0 0 1px #0003}
-section{padding-top:36px}
+.tabs{display:flex;gap:4px}
+.tabs button{min-height:52px;padding:8px 20px;border:0;border-radius:6px 6px 0 0;background:none;color:#b4bbbe;font:900 1.55rem/1 var(--display);text-transform:uppercase}
+.tabs button:hover{color:#fff}.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs small{font:600 .95rem/1 var(--body);margin-left:6px;color:var(--muted)}.tabs button[aria-selected=false] small{color:inherit}
+.load{background:#141617;color:#eceeee;border-radius:6px;padding:20px 20px 16px;margin-top:28px}
+section{padding-top:32px}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:14px}
 .head p{color:var(--muted);font-size:.94rem}
 .list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px}
@@ -77,14 +82,21 @@ footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inher
 <header><div class="in">
   <div class="top"><h1>Mon cockpit</h1><p id="when"></p></div>
   <div class="kpis" id="kpis"></div>
-  <div class="bar" id="bar" aria-hidden="true"></div>
-  <div class="key" id="key"></div>
+  <div class="tabs" role="tablist" aria-label="Vues du cockpit">
+    <button type="button" role="tab" id="tab-next" aria-controls="next-steps" aria-selected="true">Next steps<small id="n-next"></small></button>
+    <button type="button" role="tab" id="tab-pipe" aria-controls="pipe" aria-selected="false" tabindex="-1">Pipe<small id="n-pipe"></small></button>
+  </div>
 </div></header>
 <main class="in">
+<div role="tabpanel" id="next-steps" aria-labelledby="tab-next">
   <section id="s-confirm"><div class="head"><h2>À trancher</h2><p>Ce que Claude a trouvé et n'a pas décidé seul</p></div><ul class="list confirm" id="confirm"></ul></section>
   <section><div class="head"><h2>Prochaines actions</h2><p>Coche ce que tu as fait</p></div><div id="next"></div></section>
-  <section><div class="head"><h2>Pipeline</h2><p>Clique sur un deal pour voir son historique</p></div><div class="stages" id="stages"></div></section>
+</div>
+<div role="tabpanel" id="pipe" aria-labelledby="tab-pipe" hidden>
+  <div class="load"><div class="bar" id="bar" aria-hidden="true"></div><div class="key" id="key"></div></div>
+  <section><div class="head"><h2>Deals par étape</h2><p>Clique sur un deal pour voir son historique</p></div><div class="stages" id="stages"></div></section>
   <section id="s-watch"><div class="head"><h2>À surveiller</h2></div><ul class="watch" id="watch"></ul></section>
+</div>
   <footer>Cette page est le reflet de tes fichiers : elle se met à jour quand Claude met ton cockpit à jour. Elle contient tes données clients, garde-la privée. Modèle : <a href="https://freelancemax.fr/ai-harness">freelancemax.fr</a></footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
@@ -136,6 +148,22 @@ $("stages").innerHTML = groups.map((g) => `<div class="stage" style="--c:${col(g
 
 $("s-watch").hidden = !D.watch.length;
 $("watch").innerHTML = D.watch.map(([l, names]) => `<li>${esc(l)} : ${esc(names.join(", "))}</li>`).join("");
+
+$("n-next").textContent = D.items.length + D.confirm.length;
+$("n-pipe").textContent = D.deals.length;
+// Two views, also reachable by link: #next-steps and #pipe
+const VIEWS = [["tab-next", "next-steps"], ["tab-pipe", "pipe"]];
+const show = (view) => VIEWS.forEach(([tab, panel]) => {
+  const on = panel === view;
+  $(panel).hidden = !on; $(tab).setAttribute("aria-selected", String(on)); $(tab).tabIndex = on ? 0 : -1;
+});
+const fromHash = () => show(location.hash === "#pipe" ? "pipe" : "next-steps");
+VIEWS.forEach(([tab, panel], i) => {
+  $(tab).addEventListener("click", () => { show(panel); try { history.replaceState(null, "", "#" + panel); } catch {} });
+  $(tab).addEventListener("keydown", (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { const t = $(VIEWS[1 - i][0]); t.click(); t.focus(); } });
+});
+addEventListener("hashchange", fromHash);
+fromHash();
 
 const picked = {};
 const message = () => {
