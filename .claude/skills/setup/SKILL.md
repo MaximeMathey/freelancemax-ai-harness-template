@@ -35,7 +35,7 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
 
 8. **Commit and push to `main`**: set `last_sync`, `last_daily` and `last_weekly` in `cockpit/state.md` to now, commit `setup: first profile, voice and pipeline`, `git push origin HEAD:main`.
 
-9. **The visual cockpit.** Run the `dashboard` skill: it creates the private artifact with their real deals and saves its link. Give them the link and tell them to bookmark it. In two lines: what is on it, and that they can tick actions and paste the message back to Claude.
+9. **The visual cockpit.** Run the `dashboard` skill: it creates the private artifact with their real deals and saves its link. Give them the link and tell them to bookmark it. In two lines: what is on it, and that what they tick or move is applied at the next sync, or right away when they write "mets mon cockpit à jour".
 
 10. **First sync.** Run `/sync` once together, so they see what it does and the page refresh.
 

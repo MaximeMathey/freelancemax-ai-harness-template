@@ -78,12 +78,13 @@ dialog .x{float:right}dialog dl{display:grid;grid-template-columns:auto minmax(0
 dialog dt{color:var(--muted)}dialog dd{margin:0}dialog ol{list-style:none;padding:0;margin:10px 0 0}
 dialog ol li{border-top:1px solid var(--line);padding:8px 0}dialog time{color:var(--muted);font-size:.88rem;display:block}
 #send{position:fixed;inset:auto 0 0;background:#c40000;color:#fff;padding:14px 0;box-shadow:0 -6px 24px #0004;animation:up .25s ease-out}
+body{--tag:"Non enregistré";--tagbg:#c40000}body.db{--tag:"Envoyé à Claude";--tagbg:#0057b0}
 #send.copied{background:#141617}
 @keyframes up{from{transform:translateY(100%)}}@media(prefers-reduced-motion:reduce){#send{animation:none}}
 #send .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
 #send [role=status]{flex:1 1 320px}#send strong{display:block;font-size:1.1rem}#send .acts{display:flex;flex-wrap:wrap;gap:8px}
 #send .btn{background:none;border-color:#fff9;color:#fff}#send .btn:hover{border-color:#fff}#send #copy{background:#fff;border-color:#fff;color:#141617}
-.card.moved::after,.card.done::after,.confirm li.picked>div:first-child::after{content:"Non enregistré";justify-self:start;display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;background:#c40000;color:#fff;font-size:.78rem;font-weight:600}
+.card.moved::after,.card.done::after,.confirm li.picked>div:first-child::after{content:var(--tag);justify-self:start;display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;background:var(--tagbg);color:#fff;font-size:.78rem;font-weight:600}
 #gone{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface);padding:14px 16px;margin:24px 0 0}#gone ul{margin:6px 0 12px;padding-left:20px}
 #msg{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px;border-radius:6px;border:0;background:#fff;color:#141617}
 footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inherit}
@@ -227,49 +228,107 @@ const pending = () => [
   ...Object.entries(moved).filter(([i]) => !done.has(+i)).map(([i, to]) => { const { who, text, due } = D.items[i]; return { k: "move", who, text, due, to, line: `- reporter au ${to} : ${who}, ${text}` }; }),
   ...Object.entries(staged).map(([slug, to]) => { const d = D.deals.find((x) => x.slug === slug); return { k: "stage", slug, from: d.stage, to, line: `- étape : ${d.company}, de ${label(d.stage)} à ${label(to)}` }; }),
 ];
-let copied = [], gone = []; // lines already copied; lines dropped because the task or the deal changed since
+// Two ways to reach Claude. "db": each change is a document of the page's own database (collection `changes`), that Claude reads at the
+// next sync. "paste": no database in this view, the owner copies a message; the changes wait in this browser.
+let mode = "wait", copied = [], gone = []; // lines already copied; changes dropped because the task or the deal has changed since
 const KEY = "cockpit-pending";
-let kept = true; // false when this browser refuses to store: a reload then loses the changes
+let kept = true; // paste mode: false when this browser refuses to store, a reload then loses the changes
 const save = () => {
+  if (mode === "db") return push();
   const p = pending();
   copied = copied.filter((l) => p.some((x) => x.line === l));
   try { if (p.length || gone.length) localStorage.setItem(KEY, JSON.stringify({ p, copied, gone })); else localStorage.removeItem(KEY); kept = true; } catch { kept = false; }
 };
-// After a reload or a new version of the page: a change comes back only on the exact same task, date and stage.
+// Put back a list of changes (after a reload, a new version of the page, a click on another device): each one only on the
+// exact same task, date and stage. Returns the ones that no longer fit.
+const clearAll = () => { for (const o of [picked, moved, staged]) for (const k in o) delete o[k]; done.clear(); };
+const load = (list) => {
+  clearAll();
+  const used = new Set();
+  const find = (items, x, tag) => { const i = items.findIndex((y, n) => y.who === x.who && y.text === x.text && (tag === "c" || y.due === (x.due ?? null)) && !used.has(tag + n)); if (i >= 0) used.add(tag + i); return i; };
+  return list.filter((x) => {
+    if (x.k === "ans") { const i = find(D.confirm, x, "c"); if (i >= 0) picked[i] = x.a; return i < 0; }
+    if (x.k === "stage") { const d = D.deals.find((y) => y.slug === x.slug), ok = d?.stage === x.from && D.stages.some((s) => s.id === x.to); if (ok) staged[x.slug] = x.to; return !ok; }
+    const i = find(D.items, x, "i");
+    if (i >= 0) { if (x.k === "done") done.add(i); else moved[i] = x.to; }
+    return i < 0;
+  });
+};
 const restore = () => {
   let old;
   try { old = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch {}
-  for (const o of [picked, moved, staged]) for (const k in o) delete o[k];
-  done.clear(); copied = []; gone = [];
-  if (!Array.isArray(old?.p)) return;
-  copied = Array.isArray(old.copied) ? old.copied : []; gone = Array.isArray(old.gone) ? old.gone : [];
-  const used = new Set();
-  const find = (list, x, tag) => { const i = list.findIndex((y, n) => y.who === x.who && y.text === x.text && (tag === "c" || y.due === x.due) && !used.has(tag + n)); if (i >= 0) used.add(tag + i); return i; };
-  for (const x of old.p) {
-    let ok = false;
-    if (x.k === "ans") { const i = find(D.confirm, x, "c"); if ((ok = i >= 0)) picked[i] = x.a; }
-    else if (x.k === "stage") { const d = D.deals.find((y) => y.slug === x.slug); if ((ok = d?.stage === x.from && D.stages.some((s) => s.id === x.to))) staged[x.slug] = x.to; }
-    else { const i = find(D.items, x, "i"); if ((ok = i >= 0)) { if (x.k === "done") done.add(i); else moved[i] = x.to; } }
-    if (!ok && !copied.includes(x.line) && !gone.includes(x.line)) gone.push(x.line); // copied and no longer there: Claude did it
-  }
+  copied = Array.isArray(old?.copied) ? old.copied : []; gone = Array.isArray(old?.gone) ? old.gone : [];
+  for (const x of load(Array.isArray(old?.p) ? old.p : [])) if (!copied.includes(x.line) && !gone.includes(x.line)) gone.push(x.line); // copied and no longer there: Claude did it
+};
+
+// The database. One document per task, deal or proposal, so two devices never overwrite each other
+let changes = null, docs = new Map(), writing = false, latest = null;
+const hash = (t) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of t) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const keyed = (list) => { const m = new Map(); for (const x of list) { const t = JSON.stringify(x.k === "stage" ? ["stage", x.slug] : [x.k === "ans" ? "ans" : "item", x.who, x.text, x.due ?? ""]); let n = 0; while (m.has(hash(t + n))) n++; m.set(hash(t + n), x); } return m; };
+const push = async () => {
+  if (writing) return;
+  writing = true;
+  try {
+    for (;;) { // until the database says what the page says; a click during a write is picked up by the next turn
+      const want = keyed(pending()), lost = new Set(gone.map((x) => x.id));
+      const set = [...want].find(([id, x]) => docs.get(id)?.line !== x.line), del = set ? null : [...docs.keys()].find((id) => !want.has(id) && !lost.has(id));
+      if (set) { const x = { ...set[1], at: new Date().toISOString() }; await changes.doc(set[0]).set(JSON.parse(JSON.stringify(x))); docs.set(set[0], x); }
+      else if (del) { await changes.doc(del).delete(); docs.delete(del); }
+      else break;
+    }
+    writing = false;
+    const l = latest; latest = null; // a snapshot taken between two writes is stale: the next one follows by itself
+    if (l && l.docs.length === docs.size && l.docs.every((d) => docs.get(d.id)?.line === d.data().line)) receive(l);
+    refresh(true);
+  } catch { writing = false; toPaste(); }
+};
+const receive = (snap) => {
+  if (writing) { latest = snap; return; }
+  docs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+  const list = [...docs].map(([id, x]) => ({ ...x, id }));
+  gone = load(list);
+  redraw(true);
+};
+const toPaste = () => { if (mode === "paste") return; mode = "paste"; gone = gone.map((x) => x.line ?? x); document.body.classList.remove("db"); redraw(); };
+const connect = async () => {
+  const timer = setTimeout(toPaste, 10000);
+  try {
+    const db = await window.claude?.use?.("db");
+    if (!db) { clearTimeout(timer); return toPaste(); }
+    changes = db.collection("changes");
+    changes.onSnapshot((snap) => {
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      clearTimeout(timer);
+      if (mode === "db") return receive(snap);
+      const mine = pending().filter((x) => !copied.includes(x.line)); // made before the database answered
+      mode = "db"; copied = []; document.body.classList.add("db");
+      try { localStorage.removeItem(KEY); } catch {}
+      docs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+      const all = new Map(docs); for (const [id, x] of keyed(mine)) all.set(id, x);
+      gone = load([...all].map(([id, x]) => ({ ...x, id })));
+      redraw();
+    }, () => { clearTimeout(timer); toPaste(); });
+  } catch { clearTimeout(timer); toPaste(); }
 };
 const message = () => pending().map((x) => x.line);
 const drawPicked = () => {
   document.querySelectorAll("[data-c]").forEach((b) => b.setAttribute("aria-pressed", String(picked[b.dataset.c] === b.dataset.a)));
   document.querySelectorAll("[data-li]").forEach((l) => l.classList.toggle("picked", l.dataset.li in picked));
 };
-const refresh = () => {
-  save();
-  const m = message(), n = m.length, sent = n > 0 && m.every((l) => copied.includes(l));
-  $("send").hidden = !n; $("send").classList.toggle("copied", sent); $("msg").hidden = true;
-  $("count").innerHTML = sent
-    ? "<strong>Message copié. Colle-le maintenant dans Claude.</strong>Tes fichiers changeront quand Claude l'aura reçu."
-    : `<strong>${n > 1 ? `${n} changements pas encore enregistrés` : "1 changement pas encore enregistré"}</strong>Copie le message et colle-le dans Claude : c'est lui qui met tes fichiers à jour.${kept ? "" : " Ne recharge pas la page avant."}`;
-  $("copy").textContent = sent ? "Copier à nouveau" : "Copier pour Claude";
-  $("gone").hidden = !gone.length;
-  $("gone").innerHTML = gone.length ? `<strong>${gone.length > 1 ? "Ces changements n'ont pas été enregistrés" : "Ce changement n'a pas été enregistré"}</strong> : ton cockpit a changé entre-temps. À refaire si besoin.<ul>${gone.map((l) => `<li>${esc(l.slice(2))}</li>`).join("")}</ul><button class="btn" type="button" id="seen">J'ai vu</button>` : "";
+const refresh = (saved) => {
+  if (!saved) save();
+  const m = message(), n = m.length, sent = mode === "db" ? !writing : n > 0 && m.every((l) => copied.includes(l)), many = plural(n, "changement", "changements");
+  $("send").hidden = !n; $("send").classList.toggle("copied", mode !== "paste" || sent); $("msg").hidden = true;
+  $("count").innerHTML = mode === "wait" ? `<strong>${many}</strong>Envoi à Claude en cours. Garde la page ouverte.`
+    : mode === "db" ? (sent ? `<strong>${many} ${n > 1 ? "envoyés" : "envoyé"} à Claude</strong>Il met tes fichiers à jour à la prochaine synchro, en semaine, matin et soir. Pour aller plus vite, écris-lui « mets mon cockpit à jour ».` : `<strong>${many}</strong>Envoi à Claude en cours. Garde la page ouverte.`)
+    : sent ? "<strong>Message copié. Colle-le maintenant dans Claude.</strong>Tes fichiers changeront quand Claude l'aura reçu."
+    : `<strong>${many} pas encore ${n > 1 ? "enregistrés" : "enregistré"}</strong>Copie le message et colle-le dans Claude : c'est lui qui met tes fichiers à jour.${kept ? "" : " Ne recharge pas la page avant."}`;
+  $("copy").hidden = mode !== "paste"; $("copy").textContent = sent ? "Copier à nouveau" : "Copier pour Claude";
+  const lost = gone.map((x) => x.line ?? x);
+  $("gone").hidden = !lost.length;
+  $("gone").innerHTML = lost.length ? `<strong>${lost.length > 1 ? "Ces changements n'ont pas été enregistrés" : "Ce changement n'a pas été enregistré"}</strong> : ton cockpit a changé entre-temps. À refaire si besoin.<ul>${lost.map((l) => `<li>${esc(l.slice(2))}</li>`).join("")}</ul><button class="btn" type="button" id="seen">J'ai vu</button>` : "";
 };
-const redraw = () => { drawTasks(); drawDeals(); drawPicked(); refresh(); };
+const redraw = (saved) => { drawTasks(); drawDeals(); drawPicked(); refresh(saved); };
 const canDrop = (i, id) => COLS.find(([c]) => c === id)[2] || bucket(D.items[i].due) === id;
 const moveItem = (i, id) => {
   if (!id || !canDrop(i, id)) return;
@@ -358,12 +417,9 @@ $("copy").addEventListener("click", async () => {
   catch { $("msg").value = t; $("msg").hidden = false; $("msg").focus(); $("msg").select(); } // the browser refused: they copy the text themselves
 });
 $("msg").addEventListener("copy", () => setTimeout(markCopied));
-$("undo").addEventListener("click", () => {
-  for (const o of [picked, moved, staged]) for (const k in o) delete o[k];
-  done.clear(); redraw();
-});
-addEventListener("storage", (e) => { if (e.key === KEY) { restore(); redraw(); } }); // the page open in another tab
-restore(); redraw();
+$("undo").addEventListener("click", () => { clearAll(); redraw(); });
+addEventListener("storage", (e) => { if (e.key === KEY && mode !== "db") { restore(); redraw(); } }); // the page open in another tab
+restore(); redraw(); connect();
 }
 </script>
 </body>

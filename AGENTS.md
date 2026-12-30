@@ -27,6 +27,7 @@ Reply to the owner in the language they write in. What the owner reads on the co
 ## 3. Rules
 
 - **The files are the truth.** Every change the owner tells you about (a call, a sent email, a new lead) goes into the deal file or `tasks.md` in the same turn, then the views are regenerated (`node scripts/cockpit-views.mjs`) and, after the push, the visual cockpit is refreshed (`dashboard` skill). Never hand-edit `cockpit/pipeline.md` or `cockpit/next-steps.md`.
+- **Clicks on the visual cockpit wait in its database.** Read and apply them first in every sync and daily (`dashboard` skill). Never delete one before its change is pushed.
 - **Never send anything on the owner's behalf.** Emails, LinkedIn messages and replies are prepared as drafts (a Gmail draft or the text in chat). The owner sends. Never send on a short "ok" or "go": only if the owner explicitly asks you to send that exact message after seeing it.
 - **Never book, accept, move or delete a calendar event** without the owner's explicit yes on that event.
 - **Check what the owner already did before calling it "to do".** Before listing a send, follow-up or reply as open, check Gmail sent mail and calendar bookings since the step was set (`daily` skill, step 3). LinkedIn, WhatsApp and phone are invisible to you: say "no trace visible", never "not done".
@@ -49,7 +50,7 @@ Reply to the owner in the language they write in. What the owner reads on the co
 | `setup` | First run: fill `me/`, connect Gmail, Calendar and Granola, import the first deals |
 | `sync` | On its own, weekday mornings and evenings: log meetings, replies and sent emails in the cockpit |
 | `daily` | "daily", "what's on today?", "qu'est-ce que j'ai aujourd'hui ?". On Fridays it includes the weekly review |
-| `dashboard` | Create or refresh the visual cockpit (a private artifact), or apply a message pasted from it ("Depuis mon cockpit") |
+| `dashboard` | Create or refresh the visual cockpit (a private artifact), or apply the clicks made on it ("mets mon cockpit à jour", "Depuis mon cockpit") |
 | `update-deal` | The owner tells you what happened with a prospect or client |
 | `meeting-notes` | After a call: turn the Granola notes into deal updates, tasks and a recap draft |
 | `calendar` | Today's or this week's agenda, meeting prep, meetings with no notes |

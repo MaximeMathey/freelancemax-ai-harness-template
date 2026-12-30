@@ -1,6 +1,6 @@
 ---
 name: daily
-description: The owner's daily review, with the weekly review included on Fridays. Use when the owner says "daily", "/daily", "what's on today?", "qu'est-ce que j'ai aujourd'hui ?", "quoi de neuf ?", "weekly", "bilan de la semaine". Pulls today's agenda, new meeting notes and email replies, drops what the owner already did, and returns a short numbered list to act on. Applies nothing before the owner answers.
+description: The owner's daily review, with the weekly review included on Fridays. Use when the owner says "daily", "/daily", "what's on today?", "qu'est-ce que j'ai aujourd'hui ?", "quoi de neuf ?", "weekly", "bilan de la semaine". Pulls today's agenda, new meeting notes and email replies, drops what the owner already did, and returns a short numbered list to act on. Applies nothing new before the owner answers.
 ---
 
 # Daily
@@ -13,7 +13,7 @@ The morning and evening `sync` keeps the files current. The daily covers what is
 
 ## Steps
 
-1. **Get the latest.** `git pull origin main`. Read `me/profile.md`, every file in `cockpit/deals/` (not `_closed/`, not `_template.md`) and `cockpit/tasks.md`.
+1. **Get the latest.** `git pull origin main`. Read `me/profile.md`, every file in `cockpit/deals/` (not `_closed/`, not `_template.md`) and `cockpit/tasks.md`. Apply the clicks waiting on the visual cockpit (`dashboard` skill): the owner already decided them, so they are not asked again. Any found → commit, push and delete them now.
 
 2. **Views.** `node scripts/cockpit-views.mjs`. Take the P1 items from `cockpit/next-steps.md`, plus anything due in the next 2 days worth preparing.
 

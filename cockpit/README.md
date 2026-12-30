@@ -48,5 +48,5 @@ Tick with `[x]` and add ` | done: YYYY-MM-DD`. **One task = one action**: when a
 - "I just had a call with X" (without waiting for the evening sync) → `meeting-notes` skill
 - "Prepare my meeting with X" / "my week" → `calendar` skill
 - "Any replies?" / "draft a follow-up to X" → `inbox` skill
-- "Depuis mon cockpit : ..." (pasted from the page) → `dashboard` skill
+- "Mets mon cockpit à jour" (applies the clicks made on the page), "Depuis mon cockpit : ..." (pasted from the page) → `dashboard` skill
 - On Fridays, the daily includes the weekly review (`weekly-review` skill)

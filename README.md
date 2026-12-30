@@ -24,7 +24,7 @@ Ce modèle est tiré du système que j'utilise tous les jours pour mon activité
 - **Onglet « Next steps »** : les changements que Claude te propose de valider (tu réponds ok ou non), puis tes tâches et tes relances en Kanban, de « En retard » à « Plus tard ».
 - **Onglet « Pipeline »** : tes deals en Kanban, de « Lead » à « Mission finie », avec le montant, la prochaine action et l'historique en un clic. En dessous, une estimation de ce que tu peux espérer signer, et ce qui est à surveiller : relances en retard, montants manquants, deals sans nouvelles.
 
-Tu coches ce qui est fait, tu déplaces une carte pour changer sa date ou son étape (sur téléphone, par le menu de la tâche ou du deal), tu cliques sur « Copier pour Claude » et tu colles le message dans Claude. **Rien n'est enregistré avant ce collage** : c'est Claude qui met tes fichiers à jour, la page ne le fait pas seule. En attendant, tes changements restent sur la page, même si tu la recharges.
+Tu coches ce qui est fait, tu déplaces une carte pour changer sa date ou son étape (sur téléphone, par le menu de la tâche ou du deal), et c'est envoyé à Claude. Il met tes fichiers à jour à la synchro suivante, en semaine, matin et soir. Pour ne pas attendre, écris-lui « mets mon cockpit à jour ». Si la page n'arrive pas à envoyer tes clics, elle te donne un message à copier et à coller dans Claude.
 
 Derrière la page, il y a des fichiers texte, dans le dossier `cockpit/` : une fiche par deal, tes tâches, et le bilan de chaque semaine. Ce sont eux qui font foi, la page n'en est que le reflet.
 
