@@ -19,7 +19,7 @@ Ce modèle est tiré du système que j'utilise tous les jours pour mon activité
 
 ![Le cockpit, avec des noms inventés](.github/cockpit.png)
 
-Au `/setup`, Claude te crée cette page : un artefact Claude, c'est-à-dire une page web privée sur ton compte Claude, avec tes vrais deals. Tu l'ouvres sur ton ordi ou ton téléphone, et elle se met à jour toute seule, en semaine, matin et soir.
+À l'installation, Claude te crée cette page : un artefact Claude, c'est-à-dire une page web privée sur ton compte Claude, avec tes vrais deals. Tu l'ouvres sur ton ordi ou ton téléphone, et elle se met à jour toute seule, en semaine, matin et soir.
 
 - **Onglet « Next steps »** : les changements que Claude te propose de valider (tu réponds ok ou non), puis tes tâches et tes relances en Kanban, de « En retard » à « Plus tard ».
 - **Onglet « Pipeline »** : tes deals en Kanban, de « Lead » à « Mission finie », avec le montant, la prochaine action et l'historique en un clic. En dessous, une estimation de ce que tu peux espérer signer, et ce qui est à surveiller : relances en retard, montants manquants, deals sans nouvelles.
@@ -41,26 +41,36 @@ Claude n'envoie rien et ne touche pas à ton agenda sans ton accord explicite.
 
 ## Ce qu'il te faut
 
-- **Un abonnement Claude Pro ou Max.** Tout se passe dans l'appli Claude, sur le web, sur ton ordi ou sur ton téléphone. Rien à installer.
+- **Un abonnement Claude Pro ou Max.** Tout se passe dans l'appli Claude, sur le web, sur ton ordi ou sur ton téléphone. Rien à installer sur ton ordi.
 - **Un compte GitHub** (gratuit), connecté à Claude.
 - **Gmail et Google Calendar**, connectés à Claude.
 - **Granola** pour tes notes de réunion, connecté aussi. Le plan gratuit suffit pour commencer : Claude lit tes notes et résumés des 30 derniers jours. Le plan Business (14 $ par mois et par utilisateur, tarifs 2026) ajoute la transcription complète, tout l'historique et l'API. Pas encore sur Granola ? [Granola avec mon lien](https://go.granola.ai/maxime-mathey) (lien d'affiliation : si tu t'inscris par ce lien, Granola me rémunère). Sans Granola, ça marche aussi : tu racontes ton call à Claude.
 
 ## Installation
 
-1. **Crée ta copie en privé.** Sur cette page GitHub : « Use this template » → « Create a new repository » → coche **Private**. Ton pipeline et tes notes de réunion vont vivre dedans : jamais en public.
-2. **Crée un projet dans Claude.** Ouvre [tes projets](https://claude.ai/code/projects/browse), clique sur « New project » et ajoute ta copie dans le contexte. Si Claude te demande de connecter GitHub ou d'installer son appli GitHub, donne-lui accès à ta copie. Ensuite, colle ceci dans les instructions du projet :
-
-   ```
-   Mon cockpit de freelance vit dans le repo GitHub de ce projet. Lis son AGENTS.md avant de répondre.
-   Quand j'écris « /setup », « /daily » ou « /sync », suis le skill du même nom, du début à la fin.
-   Quand mon cockpit change, enregistre et pousse directement sur la branche main, sans me demander.
-   ```
-
+1. **Crée ta copie en privé.** Sur cette page GitHub, clique sur « Use this template », puis « Create a new repository ». Donne-lui un nom (par exemple `mon-cockpit`), vérifie que « Choose visibility » est sur **Private**, laisse le reste tel quel et clique sur « Create repository ». Ton pipeline et tes notes de réunion vont vivre dedans : jamais en public.
+2. **Donne à Claude l'accès à ta copie.** Connecte ton compte GitHub [ici](https://claude.ai/connect-github), puis installe l'[appli GitHub de Claude](https://github.com/apps/claude) (elle s'ajoute à ton compte GitHub, rien à télécharger) : choisis « Only select repositories », sélectionne ta copie et valide. Déjà installée ? Clique sur « Configure » et ajoute ta copie à la liste. Sans cette étape, Claude ne voit pas ton repo.
 3. **Connecte tes outils** : Gmail, Google Calendar et Granola, dans les [connecteurs de Claude](https://claude.ai/customize/connectors).
-4. **Tape `/setup`** (environ 20 minutes). Claude te pose quelques questions sur ton activité, apprend ton style à partir de tes mails envoyés, crée tes premiers deals avec toi et programme les mises à jour du matin et du soir. À la fin, tu as le lien de ton cockpit.
+4. **Crée un projet dans Claude.** Ouvre [tes projets](https://claude.ai/code/projects/browse), clique sur « New project », donne-lui un nom, clique sur « + » dans « Context » pour ajouter ta copie, puis sur « Create project ». Si Claude te propose tout de suite des réglages (« Setup recommendations »), laisse-les de côté.
+5. **Lance l'installation** (environ 20 minutes). Colle ce message dans le projet, en remplaçant `https://github.com/TON-COMPTE/TON-REPO` par l'adresse de ta copie (ouvre-la sur GitHub et copie l'adresse dans la barre du navigateur) :
 
-Les projets sont en bêta : si tu ne les vois pas dans ton compte, ouvre [claude.ai/code](https://claude.ai/code), choisis ta copie dans la liste des repos et parle à Claude de la même façon. Une conversation classique ne suffit pas : Claude peut y lire un repo GitHub, mais pas y écrire.
+   ```
+   Installe mon cockpit de freelance dans ce projet.
+
+   1. Mon repo GitHub : https://github.com/TON-COMPTE/TON-REPO
+      Ajoute-le à ce projet s'il n'y est pas déjà. Si tu n'y as pas accès, dis-moi quoi régler et attends.
+   2. Ajoute ces règles aux instructions du projet :
+      - Mon cockpit de freelance vit dans le repo GitHub de ce projet. Lis son AGENTS.md avant de répondre.
+      - Quand j'écris « /setup », « /daily » ou « /sync », suis le skill du même nom, du début à la fin.
+      - Quand mon cockpit change, enregistre et pousse directement sur la branche main, sans me demander.
+   3. Lis AGENTS.md dans ce repo, puis suis .claude/skills/setup/SKILL.md du début à la fin, en français, quelques questions à la fois.
+   ```
+
+   Claude te pose quelques questions sur ton activité, apprend ton style à partir de tes mails envoyés, crée tes premiers deals avec toi et programme les mises à jour du matin et du soir. À la fin, tu as le lien de ton cockpit.
+
+**Ça coince ?** Si Claude dit qu'il ne trouve pas ton repo ou que `/setup` n'existe pas, c'est l'un des deux : Claude n'a pas accès à ta copie (reprends l'étape 2), ou elle n'est pas dans le projet (ajoute-la dans « Project settings » > « Environment »). Ensuite, recolle le message.
+
+Les projets sont en bêta : si tu ne les vois pas dans ton compte, ouvre [claude.ai/code](https://claude.ai/code), choisis ta copie dans la liste des repos et écris : « Lis AGENTS.md, puis suis .claude/skills/setup/SKILL.md du début à la fin, en français, quelques questions à la fois. » Une conversation classique ne suffit pas : Claude peut y lire un repo GitHub, mais pas y écrire.
 
 ## Au quotidien
 

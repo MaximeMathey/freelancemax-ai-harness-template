@@ -9,7 +9,7 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
 
 ## Steps
 
-1. **Check the repo.** Run `git remote -v` and ask the owner to confirm the GitHub repo is **private** (their pipeline and meeting notes will live in it). If it is public, stop and say so: they create a private copy first ("Use this template" → Private). Then `git config core.hooksPath .githooks` (the linter runs before each commit). In a Claude project, also check that its instructions allow pushing the cockpit to `main` (README, step 2 has the text to paste); if not, give it to them.
+1. **Check the repo.** Run `git remote -v` and ask the owner to confirm the GitHub repo is **private** (their pipeline and meeting notes will live in it). If it is public, stop and say so: they create a private copy first ("Use this template" → Private). Then `git config core.hooksPath .githooks` (the linter runs before each commit). In a Claude project, also check that this repository is attached to the project itself, not only to this thread, and that the project instructions hold the three rules of the README's install message (step 5: read `AGENTS.md`, follow the skill behind `/setup`, `/daily` and `/sync`, push the cockpit to `main`). Whatever is missing, add it, or have the project's main chat add it; if you can't, tell the owner where: Project settings > Environment for the repository, Project settings > General > Project instructions for the rules.
 
 2. **Check the connectors.** Try one harmless read on each and report in one line per tool:
    - Gmail: search the last 3 sent emails (`in:sent`).
