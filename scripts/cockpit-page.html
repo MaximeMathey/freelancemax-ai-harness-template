@@ -15,7 +15,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#111213;--surface:#1a1c1e;--ink:#eceeee;--muted:#9aa2a6;--line:#2c3033;--sunk:#17191a;--accent-text:#ff5050}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;padding-bottom:180px}
 .in{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
 h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.95;margin:0}
 h1{font-size:clamp(2.4rem,6vw,3.25rem)}h2{font-size:2rem}h3{font-size:1.35rem;font-weight:800}
@@ -77,9 +77,14 @@ dialog::backdrop{background:#000a}
 dialog .x{float:right}dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:18px 0}
 dialog dt{color:var(--muted)}dialog dd{margin:0}dialog ol{list-style:none;padding:0;margin:10px 0 0}
 dialog ol li{border-top:1px solid var(--line);padding:8px 0}dialog time{color:var(--muted);font-size:.88rem;display:block}
-#send{position:fixed;inset:auto 0 0;background:#141617;color:#eceeee;padding:12px 0;border-top:3px solid var(--accent)}
-#send .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
-#send .btn{background:var(--accent);border-color:var(--accent);color:#fff}
+#send{position:fixed;inset:auto 0 0;background:#c40000;color:#fff;padding:14px 0;box-shadow:0 -6px 24px #0004;animation:up .25s ease-out}
+#send.copied{background:#141617}
+@keyframes up{from{transform:translateY(100%)}}@media(prefers-reduced-motion:reduce){#send{animation:none}}
+#send .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+#send [role=status]{flex:1 1 320px}#send strong{display:block;font-size:1.1rem}#send .acts{display:flex;flex-wrap:wrap;gap:8px}
+#send .btn{background:none;border-color:#fff9;color:#fff}#send .btn:hover{border-color:#fff}#send #copy{background:#fff;border-color:#fff;color:#141617}
+.card.moved::after,.card.done::after,.confirm li.picked>div:first-child::after{content:"Non enregistré";justify-self:start;display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;background:#c40000;color:#fff;font-size:.78rem;font-weight:600}
+#gone{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface);padding:14px 16px;margin:24px 0 0}#gone ul{margin:6px 0 12px;padding-left:20px}
 #msg{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px;border-radius:6px;border:0;background:#fff;color:#141617}
 footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inherit}
 @media(max-width:640px){.board{grid-auto-columns:minmax(230px,1fr)}.act button{min-height:44px}dt.wide,.steps{grid-column:1/-1}dt.wide{margin-bottom:-4px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -98,9 +103,10 @@ footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inher
   </div>
 </div></header>
 <main class="in">
+<div id="gone" role="status" hidden></div>
 <div role="tabpanel" id="next-steps" aria-labelledby="tab-next">
   <section id="s-confirm"><div class="head"><h2>À valider</h2><p>Changements proposés par Claude d'après tes mails et tes notes</p></div><ul class="list confirm" id="confirm"></ul></section>
-  <section><div class="head"><h2>Tes tâches</h2><p>Coche ce qui est fait, clique sur « Reporter » ou déplace la carte pour changer sa date</p></div><div class="scroll"><div class="board" id="next"></div></div></section>
+  <section><div class="head"><h2>Tes tâches</h2><p>Coche ce qui est fait, clique sur « Reporter » ou déplace la carte pour changer sa date. Pour changer son texte, dis-le à Claude</p></div><div class="scroll"><div class="board" id="next"></div></div></section>
 </div>
 <div role="tabpanel" id="pipeline" aria-labelledby="tab-pipe" hidden>
   <div class="load" id="load"><div class="bar" id="bar" aria-hidden="true"></div><div class="key" id="key"></div></div>
@@ -112,7 +118,7 @@ footer{color:var(--muted);font-size:.88rem;padding-top:40px}footer a{color:inher
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
 <div id="menu" popover role="menu" aria-label="Reporter à"></div>
-<div id="send" hidden><div class="in"><span id="count" role="status"></span><button class="btn" id="copy" type="button">Copier pour Claude</button><textarea id="msg" readonly hidden aria-label="Message à coller dans Claude"></textarea></div></div>
+<div id="send" hidden><div class="in"><div id="count" role="status"></div><div class="acts"><button class="btn" id="undo" type="button">Tout annuler</button><button class="btn" id="copy" type="button">Copier pour Claude</button></div><textarea id="msg" readonly hidden aria-label="Message à coller dans Claude"></textarea></div></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 {
@@ -161,7 +167,7 @@ $("kpis").innerHTML = [
 ].map(([n, l, sub, hot]) => `<div${hot ? ' class="hot"' : ""}><span class="l">${l}</span><b>${n}</b><span>${sub}</span></div>`).join("");
 
 $("s-confirm").hidden = !D.confirm.length;
-$("confirm").innerHTML = D.confirm.map((c, i) => `<li><div><span class="who">${esc(c.who)}</span> ${esc(c.text)}<small>${esc(c.source)}</small></div>
+$("confirm").innerHTML = D.confirm.map((c, i) => `<li data-li="${i}"><div><span class="who">${esc(c.who)}</span> ${esc(c.text)}<small>${esc(c.source)}</small></div>
   <div class="yn"><button class="btn" type="button" data-c="${i}" data-a="ok" aria-pressed="false">Ok</button><button class="btn" type="button" data-c="${i}" data-a="non" aria-pressed="false">Non</button></div></li>`).join("");
 
 const drawTasks = () => {
@@ -214,18 +220,56 @@ VIEWS.forEach(([tab, panel], i) => {
 addEventListener("hashchange", fromHash);
 fromHash();
 
-const message = () => [
-  ...Object.entries(picked).map(([i, a]) => `- ${a} : ${[D.confirm[i].who, D.confirm[i].text].filter(Boolean).join(", ")}`),
-  ...[...done].map((i) => `- fait : ${D.items[i].who}, ${D.items[i].text}`),
-  ...Object.entries(moved).filter(([i]) => !done.has(+i)).map(([i, d]) => `- reporter au ${d} : ${D.items[i].who}, ${D.items[i].text}`),
-  ...Object.entries(staged).map(([slug, s]) => { const d = D.deals.find((x) => x.slug === slug); return `- étape : ${d.company}, de ${label(d.stage)} à ${label(s)}`; }),
+// The changes waiting to be pasted to Claude. Each one keeps what it was made on (names, text, date, stage), never a position in the list
+const pending = () => [
+  ...Object.entries(picked).map(([i, a]) => { const { who, text } = D.confirm[i]; return { k: "ans", who, text, a, line: `- ${a} : ${[who, text].filter(Boolean).join(", ")}` }; }),
+  ...[...done].map((i) => { const { who, text, due } = D.items[i]; return { k: "done", who, text, due, line: `- fait : ${who}, ${text}` }; }),
+  ...Object.entries(moved).filter(([i]) => !done.has(+i)).map(([i, to]) => { const { who, text, due } = D.items[i]; return { k: "move", who, text, due, to, line: `- reporter au ${to} : ${who}, ${text}` }; }),
+  ...Object.entries(staged).map(([slug, to]) => { const d = D.deals.find((x) => x.slug === slug); return { k: "stage", slug, from: d.stage, to, line: `- étape : ${d.company}, de ${label(d.stage)} à ${label(to)}` }; }),
 ];
-const refresh = () => {
-  const n = message().length;
-  $("send").hidden = !n; $("msg").hidden = true;
-  $("count").textContent = `${plural(n, "changement", "changements")} à transmettre. Copie le message et colle-le dans Claude, il met tes fichiers à jour.`;
-  $("copy").textContent = "Copier pour Claude";
+let copied = [], gone = []; // lines already copied; lines dropped because the task or the deal changed since
+const KEY = "cockpit-pending";
+let kept = true; // false when this browser refuses to store: a reload then loses the changes
+const save = () => {
+  const p = pending();
+  copied = copied.filter((l) => p.some((x) => x.line === l));
+  try { if (p.length || gone.length) localStorage.setItem(KEY, JSON.stringify({ p, copied, gone })); else localStorage.removeItem(KEY); kept = true; } catch { kept = false; }
 };
+// After a reload or a new version of the page: a change comes back only on the exact same task, date and stage.
+const restore = () => {
+  let old;
+  try { old = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch {}
+  for (const o of [picked, moved, staged]) for (const k in o) delete o[k];
+  done.clear(); copied = []; gone = [];
+  if (!Array.isArray(old?.p)) return;
+  copied = Array.isArray(old.copied) ? old.copied : []; gone = Array.isArray(old.gone) ? old.gone : [];
+  const used = new Set();
+  const find = (list, x, tag) => { const i = list.findIndex((y, n) => y.who === x.who && y.text === x.text && (tag === "c" || y.due === x.due) && !used.has(tag + n)); if (i >= 0) used.add(tag + i); return i; };
+  for (const x of old.p) {
+    let ok = false;
+    if (x.k === "ans") { const i = find(D.confirm, x, "c"); if ((ok = i >= 0)) picked[i] = x.a; }
+    else if (x.k === "stage") { const d = D.deals.find((y) => y.slug === x.slug); if ((ok = d?.stage === x.from && D.stages.some((s) => s.id === x.to))) staged[x.slug] = x.to; }
+    else { const i = find(D.items, x, "i"); if ((ok = i >= 0)) { if (x.k === "done") done.add(i); else moved[i] = x.to; } }
+    if (!ok && !copied.includes(x.line) && !gone.includes(x.line)) gone.push(x.line); // copied and no longer there: Claude did it
+  }
+};
+const message = () => pending().map((x) => x.line);
+const drawPicked = () => {
+  document.querySelectorAll("[data-c]").forEach((b) => b.setAttribute("aria-pressed", String(picked[b.dataset.c] === b.dataset.a)));
+  document.querySelectorAll("[data-li]").forEach((l) => l.classList.toggle("picked", l.dataset.li in picked));
+};
+const refresh = () => {
+  save();
+  const m = message(), n = m.length, sent = n > 0 && m.every((l) => copied.includes(l));
+  $("send").hidden = !n; $("send").classList.toggle("copied", sent); $("msg").hidden = true;
+  $("count").innerHTML = sent
+    ? "<strong>Message copié. Colle-le maintenant dans Claude.</strong>Tes fichiers changeront quand Claude l'aura reçu."
+    : `<strong>${n > 1 ? `${n} changements pas encore enregistrés` : "1 changement pas encore enregistré"}</strong>Copie le message et colle-le dans Claude : c'est lui qui met tes fichiers à jour.${kept ? "" : " Ne recharge pas la page avant."}`;
+  $("copy").textContent = sent ? "Copier à nouveau" : "Copier pour Claude";
+  $("gone").hidden = !gone.length;
+  $("gone").innerHTML = gone.length ? `<strong>${gone.length > 1 ? "Ces changements n'ont pas été enregistrés" : "Ce changement n'a pas été enregistré"}</strong> : ton cockpit a changé entre-temps. À refaire si besoin.<ul>${gone.map((l) => `<li>${esc(l.slice(2))}</li>`).join("")}</ul><button class="btn" type="button" id="seen">J'ai vu</button>` : "";
+};
+const redraw = () => { drawTasks(); drawDeals(); drawPicked(); refresh(); };
 const canDrop = (i, id) => COLS.find(([c]) => c === id)[2] || bucket(D.items[i].due) === id;
 const moveItem = (i, id) => {
   if (!id || !canDrop(i, id)) return;
@@ -296,8 +340,7 @@ document.addEventListener("click", (e) => {
   if (st) { moveDeal(st.dataset.slug, st.dataset.st); document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-pressed", String(b === st))); }
   if (c) {
     if (picked[c.dataset.c] === c.dataset.a) delete picked[c.dataset.c]; else picked[c.dataset.c] = c.dataset.a;
-    document.querySelectorAll(`[data-c="${c.dataset.c}"]`).forEach((b) => b.setAttribute("aria-pressed", String(picked[c.dataset.c] === b.dataset.a)));
-    refresh();
+    drawPicked(); refresh();
   }
   if (d) {
     const x = D.deals.find((k) => k.slug === d.dataset.d);
@@ -305,13 +348,22 @@ document.addEventListener("click", (e) => {
     $("dlg").innerHTML = `<button class="btn x" type="button" data-x>Fermer</button><h2 id="dlg-h">${esc(x.company)}</h2><dl><dt class="wide">Étape</dt><dd class="steps" role="group" aria-label="Étape">${D.stages.map((s) => `<button class="btn" type="button" data-slug="${esc(x.slug)}" data-st="${s.id}" aria-pressed="${s.id === stageOf(x)}">${esc(s.label)}</button>`).join("")}</dd>${f.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h3>Historique</h3><ol>${x.history.map((h) => `<li><time>${esc(short(h.date))}</time>${esc(h.text)}</li>`).join("") || "<li>Rien pour l'instant.</li>"}</ol>`;
     $("dlg").showModal();
   }
+  if (e.target.closest("#seen")) { gone = []; refresh(); }
   if (e.target.closest("[data-x]") || e.target === $("dlg")) $("dlg").close();
 });
+const markCopied = () => { copied = message(); refresh(); };
 $("copy").addEventListener("click", async () => {
   const t = "Depuis mon cockpit :\n" + message().join("\n");
-  try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copié"; }
-  catch { $("msg").value = t; $("msg").hidden = false; $("msg").focus(); $("msg").select(); }
+  try { await navigator.clipboard.writeText(t); markCopied(); }
+  catch { $("msg").value = t; $("msg").hidden = false; $("msg").focus(); $("msg").select(); } // the browser refused: they copy the text themselves
 });
+$("msg").addEventListener("copy", () => setTimeout(markCopied));
+$("undo").addEventListener("click", () => {
+  for (const o of [picked, moved, staged]) for (const k in o) delete o[k];
+  done.clear(); redraw();
+});
+addEventListener("storage", (e) => { if (e.key === KEY) { restore(); redraw(); } }); // the page open in another tab
+restore(); redraw();
 }
 </script>
 </body>

@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: The visual cockpit, a private Claude artifact built from the cockpit files. Use at setup to create it, at the end of every run that changed the cockpit (sync, daily, update-deal, meeting-notes) to refresh it, when the owner asks to see it ("mon cockpit", "ouvre le cockpit", "mon dashboard"), and when they paste a message that starts with "Depuis mon cockpit".
+description: The visual cockpit, a private Claude artifact built from the cockpit files. Use at setup to create it, at the end of every run that changed the cockpit (sync, daily, update-deal, meeting-notes) to refresh it, when the owner asks to see it ("mon cockpit", "ouvre le cockpit", "mon dashboard"), when they paste a message that starts with "Depuis mon cockpit", and when they say they changed something on the page ("j'ai modifié une tâche", "j'ai coché").
 ---
 
 # Dashboard
@@ -31,3 +31,11 @@ The owner ticked, moved or answered things on the page and pasted the message it
 - `non : <company>, <proposal>`: they refuse it. Move the line to `## Answered no`.
 
 Match each line on the files as they are now. A line that no longer matches (already handled since) → skip it and say so. Then, once for the whole message: `node scripts/cockpit-views.mjs`, `node scripts/lint.mjs`, commit `cockpit: answers from the page`, push to `main`, refresh the page, and answer in a few lines with the follow-ups you set.
+
+## "J'ai modifié une tâche", with no message pasted
+
+A click on the page changes no file: the change waits in the owner's browser until they paste the message. You cannot see it, not even in the published page.
+
+1. `git pull origin main`, then look at the last commits on `cockpit/`. The change may already be there (pasted in another session, or edited in the file): say what you found and stop.
+2. Nothing there → ask for the message, in one line: "Sur ton cockpit, clique sur « Copier pour Claude » dans la barre du bas, puis colle le message ici." If the bar is not there, nothing is waiting: ask them what they changed and apply it from their words.
+3. Until you have the message or their words, never guess the change and don't publish the page again.
