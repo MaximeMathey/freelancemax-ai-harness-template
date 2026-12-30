@@ -22,9 +22,11 @@ Order in a run: files, views, lint, commit, push, then the page. A page that fai
 
 ## "Depuis mon cockpit"
 
-The owner ticked things on the page and pasted the message it prepared. Lines:
+The owner ticked, moved or answered things on the page and pasted the message it prepared. Lines:
 
 - `fait : <deal or group>, <action>`: they did it. Record it with `update-deal` (History line, next step) or tick the task. If the action was waiting for someone's reply, look in Gmail for the reply or a nudge; nothing visible → ask what happened before recording it.
+- `reporter au <date> : <deal or group>, <action>`: new due date for that next step or task. It is a new date, not a new action.
+- `étape : <company>, de <stage> à <stage>`: they moved the deal. Apply it with `update-deal` (labels: `FR` in `scripts/cockpit-views.mjs`). To « Mission finie » or « Perdu », the deal closes: ask for the reason in one question if the files don't say it.
 - `ok : <company>, <proposal>`: they accept that line of `## To confirm` in `cockpit/state.md`. Apply it with `update-deal` and remove the line. When ok is not enough (how a call went, which deal), ask that one question and keep the line until it is answered.
 - `non : <company>, <proposal>`: they refuse it. Move the line to `## Answered no`.
 

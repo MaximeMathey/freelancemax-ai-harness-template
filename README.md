@@ -6,7 +6,7 @@ Ton cockpit de freelance : tes prospects, tes clients et tes prochaines actions 
 
 **Le matin, tu tapes `/daily`.** En moins de 20 lignes, tu as :
 
-- ce qui a bougé depuis hier, et ce que Claude te demande de trancher ;
+- ce qui a bougé depuis hier, et ce que Claude te propose de valider ;
 - tes rendez-vous du jour, et un brief sur demande pour chaque prospect ;
 - ce que tu as à faire aujourd'hui, sans les mails que tu as déjà envoyés ;
 - les relances à faire : tu réponds « relance », le brouillon arrive dans Gmail, dans ton style.
@@ -21,10 +21,10 @@ Ce modèle est tiré du système que j'utilise tous les jours pour mon activité
 
 Au `/setup`, Claude te crée cette page : un artefact Claude, c'est-à-dire une page web privée sur ton compte Claude, avec tes vrais deals. Tu l'ouvres sur ton ordi ou ton téléphone, et elle se met à jour toute seule, en semaine, matin et soir.
 
-- **Onglet « Next steps »** : ce que Claude te demande de trancher (tu réponds ok ou non), puis tes relances et tes tâches dans une seule liste, de « maintenant » à « plus tard ».
-- **Onglet « Pipe »** : tes deals par étape, avec le montant, la prochaine action et l'historique en un clic. En bas, ce qui est à surveiller : relances en retard, montants manquants, deals sans nouvelles.
+- **Onglet « Next steps »** : les changements que Claude te propose de valider (tu réponds ok ou non), puis tes tâches et tes relances en Kanban, de « En retard » à « Plus tard ».
+- **Onglet « Pipeline »** : tes deals en Kanban, de « Lead » à « Mission finie », avec le montant, la prochaine action et l'historique en un clic. En dessous, une estimation de ce que tu peux espérer signer, et ce qui est à surveiller : relances en retard, montants manquants, deals sans nouvelles.
 
-Tu coches ce qui est fait, tu cliques sur « Copier pour Claude », tu colles le message dans Claude : il met tout à jour.
+Tu coches ce qui est fait, tu déplaces une carte pour changer sa date ou son étape (sur téléphone, par le menu de la tâche ou du deal), tu cliques sur « Copier pour Claude » et tu colles le message dans Claude : il met tout à jour.
 
 Derrière la page, il y a des fichiers texte, dans le dossier `cockpit/` : une fiche par deal, tes tâches, et le bilan de chaque semaine. Ce sont eux qui font foi, la page n'en est que le reflet.
 

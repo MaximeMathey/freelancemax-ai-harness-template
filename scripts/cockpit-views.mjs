@@ -140,9 +140,10 @@ if (unknown.length) pl.push(`- Unknown stage (fix it, see config.md): ${unknown.
 fs.writeFileSync(path.join(C, "pipeline.md"), pl.join("\n") + "\n");
 
 // The visual cockpit: scripts/cockpit-page.html with the data put in.
-const FR = { lead: "Lead", nurturing: "À entretenir", talking: "En discussion", proposal: "Proposition", mission: "Mission" };
+const FR = { lead: "Lead", nurturing: "Nurturing", talking: "En discussion", proposal: "Proposition", mission: "Mission", done: "Mission finie", lost: "Perdu" };
+const ODDS = { lead: 0.05, nurturing: 0.1, talking: 0.3, proposal: 0.6 }; // default probabilities of config.md, for a deal without one
 const str = (v) => (isNone(v) ? null : v);
-const history = (slug) => (read(path.join(C, "deals", `${slug}.md`)).split(/\n## History[^\n]*\n/)[1] ?? "").split(/\n## /)[0].split("\n")
+const history = (d) => (read(path.join(C, "deals", d.closedFile ? "_closed" : "", `${d.slug}.md`)).split(/\n## History[^\n]*\n/)[1] ?? "").split(/\n## /)[0].split("\n")
   .map((l) => l.match(/^- (\d{4}-\d{2}-\d{2})\s*[:—-]\s*(.+)$/)).filter(Boolean).map((m) => ({ date: m[1], text: m[2].trim() })).reverse();
 const stateFile = path.join(C, "state.md");
 const toConfirm = fs.existsSync(stateFile) ? (read(stateFile).split(/\n## To confirm\n/)[1] ?? "").split(/\n## /)[0] : "";
@@ -152,13 +153,14 @@ const confirm = toConfirm.replace(/\n[ \t]+(?=\S)/g, " ").split("\n").filter((l)
   if (f.length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(f[0])) f.shift();
   return { who: f.length > 1 ? f.shift() : "", text: f.join(", "), source };
 }).filter((c) => c.text);
+const finished = deals.filter((d) => d.stage === "done").sort((a, b) => cmp(b.closed ?? "", a.closed ?? ""));
 const data = {
   date: today, time: new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date()),
-  open: v, weighted: w, confirm,
-  stages: STAGES.filter(([s]) => !CLOSED.has(s)).map(([id, label]) => ({ id, label: FR[id] ?? label })),
+  confirm,
+  stages: STAGES.map(([id, label, inPipe]) => ({ id, label: FR[id] ?? label, open: inPipe, closed: CLOSED.has(id), hidden: id === "lost" })),
   items: items.map(({ p, due, who, text }) => ({ p, due: day(due) == null ? null : due, who, text })),
-  deals: open.map((d) => ({ slug: d.slug, company: name(d), stage: d.stage, value: num(d.value_eur), contact: str(d.contact), what: str(d.what), when: str(d.when),
-    next: str(d.next_step), due: day(d.next_step_due) == null ? null : d.next_step_due, last: day(d.last_touch) == null ? null : d.last_touch, history: history(d.slug) })),
+  deals: [...open, ...finished].map((d) => ({ slug: d.slug, company: name(d), stage: d.stage, value: num(d.value_eur), p: num(d.probability) ?? ODDS[d.stage] ?? 0, closed: d.closedFile && day(d.closed) != null ? d.closed : null, contact: str(d.contact), what: str(d.what), when: str(d.when),
+    next: str(d.next_step), due: day(d.next_step_due) == null ? null : d.next_step_due, last: day(d.last_touch) == null ? null : d.last_touch, history: history(d) })),
   watch: [["Prochaine action en retard", overdue], ["Pas de prochaine action ou pas de date", noStep], ["Montant à chiffrer", tbd], ["Sans contact depuis 21 jours", stale], ["Étape inconnue", unknown]].filter(([, l]) => l.length),
 };
 fs.mkdirSync(path.join(ROOT, "scratch"), { recursive: true });
