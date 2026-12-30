@@ -18,7 +18,7 @@ The root is fixed: don't add top-level folders without asking.
 
 ## 2. Before acting
 
-1. `git pull` (the owner may work from several machines, and scheduled runs push too).
+1. Start from the latest `main`: `git pull origin main` (the sync pushes there twice a day). Then `git config core.hooksPath .githooks`: a fresh clone does not have the linter's hook on.
 2. Read `cockpit/README.md` for how the cockpit works, and `me/profile.md`.
 3. Read only the deal files and skills the task needs.
 
@@ -35,7 +35,7 @@ Reply to the owner in the language they write in. Files stay in English (French 
 - **Facts only.** Never invent a figure, a quote, a client result or a date. Unknown values are written `TBD`.
 - **Personal stays personal.** Notes in `sources/personal/` (Granola folder "Perso") never feed the cockpit.
 - **Absolute dates** everywhere (`2026-12-15`, never "next Tuesday").
-- **Commit and push at the end of every session** that changed files: `node scripts/lint.mjs`, fix errors, commit, push. Never leave unpushed commits.
+- **Commit and push at the end of every session** that changed files: `node scripts/lint.mjs`, fix errors, commit, and push to `main` (`git push origin HEAD:main`). A cloud session starts on its own branch: work left there is invisible to the owner and to the next session. If the push to `main` is refused, say so and ask.
 
 ## 4. How it learns
 
@@ -47,14 +47,15 @@ Reply to the owner in the language they write in. Files stay in English (French 
 | Skill | Use it when |
 |---|---|
 | `setup` | First run: fill `me/`, connect Gmail, Calendar and Granola, import the first deals |
-| `daily` | "daily", "what's on today?", "qu'est-ce que j'ai aujourd'hui ?" |
+| `sync` | On its own, weekday mornings and evenings: log meetings, replies and sent emails in the cockpit |
+| `daily` | "daily", "what's on today?", "qu'est-ce que j'ai aujourd'hui ?". On Fridays it includes the weekly review |
 | `update-deal` | The owner tells you what happened with a prospect or client |
 | `meeting-notes` | After a call: turn the Granola notes into deal updates, tasks and a recap draft |
 | `calendar` | Today's or this week's agenda, meeting prep, meetings with no notes |
 | `inbox` | Replies on open deals, follow-ups to send, email drafts |
 | `tone-of-voice` | Learn how the owner writes, and apply it to every draft |
 | `review-outgoing` | Cold re-read of any text before it is shown as ready to send |
-| `weekly-review` | Friday: the week in numbers, what moved, the top 5 for next week |
+| `weekly-review` | Called by the Friday daily: the week in numbers, what moved, the top 5 for next week |
 
 Skills are built on demand: when a task goes well and will repeat, offer to turn it into a skill.
 

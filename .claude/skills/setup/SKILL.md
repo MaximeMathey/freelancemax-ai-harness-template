@@ -29,11 +29,13 @@ Goal: in about 20 minutes, the owner has a working cockpit with their real deals
 
 6. **First views.** `node scripts/cockpit-views.mjs`, then `node scripts/lint.mjs`. Show the P1 list.
 
-7. **Optional extras**, offered in one message, not pushed:
-   - Granola sync to the repo (`scripts/granola-sync.mjs`): only if their Granola plan gives API access; they add the key as the repository secret `GRANOLA_API_KEY` themselves (never paste it in chat), and the repository variable `GRANOLA_SYNC` = `on` (without it the hourly job stays off and uses no Actions minutes).
-   - A scheduled daily: a recurring task that runs `/daily` every weekday morning.
+7. **Morning and evening sync.** This is what keeps the cockpit current without them. Explain it in two lines, ask for the two times (default 08:00 and 18:30, weekdays, their time zone) and, on their yes, create the two scheduled tasks described at the end of the `sync` skill. If this session can't create scheduled tasks, give them the prompt to paste at claude.ai/code/routines (this repository, the three connectors, no others). 
 
-8. **Commit and push**: `setup: first profile, voice and pipeline`. Set `cockpit/state.md` `last_daily` to now. Tell the owner the three phrases to remember: "daily", "j'ai eu un call avec X", "prépare-moi un mail pour X".
+   Optional, only if they ask to keep the full Granola notes in the repo: `scripts/granola-sync.mjs`. It needs the Business plan; they add the key as the repository secret `GRANOLA_API_KEY` themselves (never paste it in chat), and the repository variable `GRANOLA_SYNC` = `on` (without it the hourly job stays off and uses no Actions minutes).
+
+8. **Commit and push to `main`**: set `last_sync`, `last_daily` and `last_weekly` in `cockpit/state.md` to now, commit `setup: first profile, voice and pipeline`, `git push origin HEAD:main`. Only then run `/sync` once together, so they see what it does.
+
+9. **Close.** Tell the owner what to remember: the sync runs on its own on weekdays, "/daily" in the morning to decide, "prépare-moi un mail pour X" when they need one.
 
 ## Rules
 

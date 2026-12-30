@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Light linter for the harness. Zero dependencies: Node 18+.
+ * Linter for the harness. Zero dependencies: Node 18+.
  *
  * Usage: node scripts/lint.mjs            check the repo
  *        node scripts/lint.mjs --staged   same, and block edits or deletions in sources/ (pre-commit hook)

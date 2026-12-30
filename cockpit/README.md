@@ -15,7 +15,7 @@ The owner's day-to-day sales and admin cockpit: the **pipeline** (every prospect
 | `pipeline.md` | **Generated view** of all open deals | `scripts/cockpit-views.mjs` only |
 | `next-steps.md` | **Generated view**: every deal's `next_step` + open tasks, ranked P1 / P2 / P3 | `scripts/cockpit-views.mjs` only |
 | `config.md` | Stages, probabilities, priority and hygiene rules | owner |
-| `state.md` | When the last daily ran (the window for the next one) | agent |
+| `state.md` | When the last sync, daily and weekly ran, and what waits for the owner's answer (`## To confirm`) | agent |
 | `drafts/` | Drafts the owner hasn't sent yet (`YYYY-MM-DD-<company>-<what>.md`) | agent |
 | `journal/YYYY-Www.md` | One entry per weekly review | agent writes, owner amends |
 
@@ -41,9 +41,10 @@ Tick with `[x]` and add ` | done: YYYY-MM-DD`. **One task = one action**: when a
 
 ## How the owner uses it
 
+- Nothing to say for a call with notes or a sent email: the `sync` skill logs it, morning and evening
 - "Call with X went well, I send the proposal Friday" → `update-deal` skill
 - "daily" / "what's on today?" → `daily` skill
-- "I just had a call with X" → `meeting-notes` skill
+- "I just had a call with X" (without waiting for the evening sync) → `meeting-notes` skill
 - "Prepare my meeting with X" / "my week" → `calendar` skill
 - "Any replies?" / "draft a follow-up to X" → `inbox` skill
-- "weekly review" (Friday) → `weekly-review` skill
+- On Fridays, the daily includes the weekly review (`weekly-review` skill)

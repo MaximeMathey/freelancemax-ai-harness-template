@@ -8,8 +8,8 @@ description: The owner's email work on deals. Use for "des réponses ?", "qui m'
 ## Replies on open deals
 
 1. Collect the contacts of open deals: `contact_email`, the People section, and the `domain` of each deal.
-2. Search Gmail in the window (since `last_daily` in `cockpit/state.md`, or what the owner asks): `from:` each email or `@domain`, inbox only. Read whole threads: a reply can come in an old thread, from a colleague of the contact, or with the owner only in copy.
-3. For each reply, one line: who, what they say, what it changes (a yes, a no, a new date, a question waiting on the owner), and the update proposed for the deal. Apply with `update-deal` once the owner agrees.
+2. Search Gmail in the window (since `last_sync` in `cockpit/state.md`, or what the owner asks): `from:` each email or `@domain`, archived mail included (`-in:spam -in:trash`). Read whole threads: a reply can come in an old thread, from a colleague of the contact, or with the owner only in copy.
+3. For each reply, one line: who, what they say, what it changes (a yes, a no, a new date, a question waiting on the owner), and the update proposed for the deal. Apply with `update-deal` once the owner agrees (in a `sync`: apply what its table allows).
 4. Ignore newsletters, notifications and invoices from tools, unless the owner asks.
 
 ## What the owner already sent
@@ -29,4 +29,4 @@ Before calling any send or follow-up "to do", search `in:sent` since the step wa
 
 ## When the owner edits a draft
 
-Compare their sent version with the draft. Each change in how it reads (shorter, another opening, a word they don't use) is a rule: add it to `me/tone-of-voice.md` (`tone-of-voice` skill, corrections) and say so in one line.
+When a sync or a daily finds a sent email that started as a draft in `cockpit/drafts/`, compare the two. Each change in how it reads (shorter, another opening, a word they don't use) is a rule: add it to `me/tone-of-voice.md` (`tone-of-voice` skill, corrections) and say so in one line. A change of content (a price, a date) is not a rule.

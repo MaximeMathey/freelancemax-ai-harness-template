@@ -1,6 +1,6 @@
 ---
 name: meeting-notes
-description: Turn a meeting into cockpit updates. Use after a call ("j'ai eu un call avec X", "résume mon rdv avec Y", "mets à jour après le call"), from the daily for meetings since the last run, or when the owner pastes notes or a transcript. Reads the Granola notes (connector, or sources/ when the sync runs), updates the deal, creates tasks, and drafts a recap email.
+description: Turn a meeting into cockpit updates. Use after a call ("j'ai eu un call avec X", "résume mon rdv avec Y", "mets à jour après le call"), from the sync and the daily for meetings since the last run, or when the owner pastes notes or a transcript. Reads the Granola notes (connector, or sources/ when the sync runs), updates the deal, creates tasks, and drafts a recap email.
 ---
 
 # Meeting notes
@@ -30,7 +30,7 @@ Through the `update-deal` skill:
 - Next step and date from the meeting. Stage changes only when the notes state it plainly (they said yes → `mission`; proposal asked → stays `talking` with "Send the proposal" as the next step).
 - Each extra action for the owner becomes a task (one task = one action).
 
-When the owner asked for it in the conversation, apply directly. When it comes from the daily, show it as a numbered proposal first.
+When the owner asked for it in the conversation, apply directly. From the `sync`, apply what its table says and leave the rest to confirm. From the daily, show it as a numbered proposal first.
 
 ## 4. Recap draft (when there is a next step on their side or a proposal to send)
 
